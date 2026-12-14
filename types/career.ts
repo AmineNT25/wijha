@@ -1,0 +1,40 @@
+export type Language = "fr" | "en" | "ar";
+export type UserRole = "child" | "parent";
+export type SpacePage = "dashboard" | "school" | "careers" | "assistant" | "reports";
+
+export interface Career {
+  id: string;
+  title: string;
+  category: string;
+  initials: string;
+  match: number;
+  studyYears: number;
+  description: string;
+  longDescription: string;
+  color: string;
+}
+
+export interface Subject {
+  name: string;
+  score: number;
+  trend: number;
+}
+
+export interface Interest {
+  name: string;
+  score: number;
+}
+
+export interface DashboardData {
+  user: {
+    id: string;
+    firstName: string;
+    age: number;
+  };
+  profileCompletion: number;
+  average: number;
+  discoveredCareers: number;
+  interests: Interest[];
+  subjects: Subject[];
+  careers: Career[];
+}

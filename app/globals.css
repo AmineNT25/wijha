@@ -1,26 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --wijha-navy-deep: #091536;
+  --wijha-navy: #0e1e4a;
+  --wijha-navy-mid: #162a62;
+  --wijha-navy-card: #182a5c;
+  --wijha-lime: #c8e028;
+  --wijha-lime-soft: #dde976;
+  --wijha-cream: #f6f7ea;
+  --wijha-orange: #f47920;
+  --wijha-blue: #4e74e8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-navy-deep: var(--wijha-navy-deep);
+  --color-navy: var(--wijha-navy);
+  --color-navy-mid: var(--wijha-navy-mid);
+  --color-navy-card: var(--wijha-navy-card);
+  --color-lime-brand: var(--wijha-lime);
+  --color-lime-soft: var(--wijha-lime-soft);
+  --color-cream: var(--wijha-cream);
+  --color-orange-brand: var(--wijha-orange);
+  --color-blue-brand: var(--wijha-blue);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif;
+}
+
+.bg-navy-radial {
+  background: radial-gradient(circle at 78% 18%, #1a3375 0%, #0e1e4a 45%, #091536 100%);
+}
+
+.bg-navy-radial-alt {
+  background: radial-gradient(circle at 22% 20%, #1a3375 0%, #0e1e4a 50%, #091536 100%);
 }
