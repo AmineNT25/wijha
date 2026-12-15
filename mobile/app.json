@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "WIJHA — AI Career Guide",
+    "slug": "wijha-career-guide",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "wijha",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.wijha.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.wijha.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#B8D92E",
+        "foregroundImage": "./assets/images/icon.png"
+      },
+      "predictiveBackGestureEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "WIJHA needs photo access only when you choose a school report image.",
+          "cameraPermission": "WIJHA uses the camera only when you choose to photograph a school report.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/wijha-logo.jpg",
+          "resizeMode": "contain",
+          "backgroundColor": "#B8D92E"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
