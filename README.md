@@ -94,5 +94,18 @@ secrets in `EXPO_PUBLIC_*` variables.
 - Vercel's project root directory is `web`; Git deployments then build the
   existing Next.js application.
 
+## Mobile frontend deployment
+
+The Expo app's web export is deployed separately at
+[wijha-mobile-frontend on Vercel](https://wijha-mobile-frontend-ahmed-amine-nammats-projects.vercel.app).
+That project uses `mobile/`, runs `npx expo export --platform web`, and serves
+the generated `dist/` output. This deploy contains only the mobile frontend;
+it does not add a backend, and demo content remains clearly identified.
+
+To create an installable Android test APK, sign in to Expo and run
+`npx eas-cli build --profile preview --platform android` from `mobile/`. Expo
+OTA updates additionally require an EAS project and an installed build with
+Expo Updates configured. Do not share Expo credentials or tokens in this repo.
+
 Mobile store release requires an Expo account, an EAS project ID, valid iOS and
 Android identifiers, signing credentials, and the backend API contract above.
