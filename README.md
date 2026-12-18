@@ -1,20 +1,20 @@
 # 🌱 WIJHA — AI Career Guide
 
-\<p align="center">
-&#x20; \<img src="web/public/wijha-logo.jpg" alt="WIJHA Logo" width="180" />
-\</p>
+<p align="center">
+  <img src="web/public/wijha-logo.jpg" alt="WIJHA Logo" width="170" />
+</p>
 
-\<h3 align="center">Discover Your Potential. Shape Your Future.\</h3>
+<h3 align="center">Discover Your Potential. Shape Your Future.</h3>
 
-\<p align="center">
-&#x20; An AI-powered educational and career guidance platform designed to help children and young people discover their interests, develop their skills, and make informed decisions about their future.
-\</p>
+<p align="center">
+  An AI-powered educational and career guidance platform helping young people discover their interests, develop their skills, and shape their future.
+</p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Status-In%20Development-C8E028?style=for-the-badge](https://img.shields.io/badge/Status-In%20Development-C8E028?style=for-the-badge)" />
-&#x20; \<img src="[https://img.shields.io/badge/AI-Qwen-6366F1?style=for-the-badge](https://img.shields.io/badge/AI-Qwen-6366F1?style=for-the-badge)" />
-&#x20; \<img src="[https://img.shields.io/badge/Platform-Web%20%26%20Mobile-0E1E4A?style=for-the-badge](https://img.shields.io/badge/Platform-Web%20%26%20Mobile-0E1E4A?style=for-the-badge)" />
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-In%20Development-C8E028?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/AI-Qwen-6366F1?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Platforms-Web%20%26%20Mobile-0E1E4A?style=for-the-badge" />
+</p>
 
 ---
 
@@ -22,15 +22,13 @@
 
 **WIJHA** is an intelligent career and educational guidance platform that accompanies young people throughout their academic journey, from discovering their interests to preparing for professional life.
 
-The platform combines artificial intelligence, personalized assessments, educational resources, and career exploration to provide meaningful recommendations.
-
-Its philosophy is simple:
+By combining artificial intelligence, personalized assessments, educational resources, and career exploration, WIJHA aims to make guidance more accessible and personalized.
 
 > AI guides, supports, and inspires — but never decides for the child.
 
 ### 🎯 Our objectives
 
-- 🧭 Help children discover their interests and potential.
+- 🧭 Discover individual interests and potential.
 - 🧠 Identify strengths, skills, and areas for improvement.
 - 🎓 Explore educational paths and career opportunities.
 - 🤖 Provide personalized AI-powered guidance.
@@ -45,29 +43,29 @@ WIJHA consists of two client applications connected to one shared backend.
 
 ```mermaid
 flowchart TB
-    subgraph Clients["🌐 Client Applications"]
-        WEB["🖥️ Web Application<br/>Next.js + React"]
-        MOBILE["📱 Mobile Application<br/>React Native + Expo"]
+    subgraph CLIENTS["CLIENT APPLICATIONS"]
+        WEB["🌐 WEB APPLICATION<br/>Next.js · React · TypeScript"]
+        MOBILE["📱 MOBILE APPLICATION<br/>React Native · Expo"]
     end
 
-    subgraph Backend["⚙️ Shared Backend"]
-        API["Python Backend<br/>REST API"]
+    subgraph SERVER["SHARED BACKEND"]
+        API["⚙️ Python Backend<br/>REST API"]
         AI["🤖 Qwen LLM<br/>AI Guidance"]
-        DATA["Data & Business Logic"]
+        LOGIC["Business Logic<br/>Data Processing"]
     end
 
     WEB --> API
     MOBILE --> API
     API --> AI
-    API --> DATA
+    API --> LOGIC
 ```
 
-**Architecture principles:**
+**Architecture principles**
 
 - One shared backend for both applications.
 - Centralized business logic and authorization.
 - Shared AI integration.
-- No independent database or AI service owned by either client.
+- No separate backend or AI service owned by either client.
 - Backend-controlled authentication, permissions, and parental consent.
 
 ---
@@ -76,69 +74,66 @@ flowchart TB
 
 ### 🌐 Web Application
 
-\<p>
-&#x20; \<img src="[https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,vercel](https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,vercel)" />
-\</p>
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,vercel" alt="Next.js, React, TypeScript, Tailwind CSS and Vercel" />
+</p>
 
-| Technology     | Purpose                   |
-| -------------- | ------------------------- |
-| Next.js        | Web application framework |
-| React          | User interface            |
-| TypeScript     | Type safety               |
-| Tailwind CSS 4 | Styling                   |
-| Vercel         | Web deployment            |
-
-**Deployment:** [WIJHA Web Application](https://www.nammat.dev)
+| Technology | Purpose |
+|---|---|
+| Next.js 16 | Web application framework |
+| React 19 | User interface |
+| TypeScript | Type safety |
+| Tailwind CSS 4 | Styling |
+| Vercel | Deployment and hosting |
 
 ### 📱 Mobile Application
 
-\<p>
-&#x20; \<img src="[https://skillicons.dev/icons?i=react,ts](https://skillicons.dev/icons?i=react,ts)" />
-\</p>
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=react,ts" alt="React and TypeScript" />
+</p>
 
-\<p>
-&#x20; \<img src="[https://img.shields.io/badge/React%20Native-Mobile%20Framework-61DAFB?style=flat-square&logo=react&logoColor=black](https://img.shields.io/badge/React%20Native-Mobile%20Framework-61DAFB?style=flat-square\&logo=react\&logoColor=black)" />
-&#x20; \<img src="[https://img.shields.io/badge/Expo-Development%20%26%20Build-000020?style=flat-square&logo=expo](https://img.shields.io/badge/Expo-Development%20%26%20Build-000020?style=flat-square\&logo=expo)" />
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/React%20Native-Mobile%20Framework-61DAFB?style=flat-square&logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/Expo-Development%20%26%20Build-000020?style=flat-square&logo=expo" />
+  <img src="https://img.shields.io/badge/EAS-Build-000020?style=flat-square&logo=expo" />
+</p>
 
-| Technology   | Purpose                        |
-| ------------ | ------------------------------ |
-| React Native | Native mobile application      |
-| Expo         | Mobile development environment |
-| Expo Router  | Application navigation         |
-| TypeScript   | Type safety                    |
-| EAS Build    | Android/iOS application builds |
-| Expo Updates | Over-the-air updates           |
-
-**Deployment:** Expo EAS for native mobile builds and Vercel for the mobile web export.
+| Technology | Purpose |
+|---|---|
+| React Native | Native mobile application |
+| Expo | Mobile development environment |
+| Expo Router | Application navigation |
+| TypeScript | Type safety |
+| EAS Build | Android and iOS builds |
+| Expo Updates | Over-the-air updates |
 
 ### ⚙️ Backend & Artificial Intelligence
 
-\<p>
-&#x20; \<img src="[https://skillicons.dev/icons?i=python](https://skillicons.dev/icons?i=python)" />
-&#x20; \<img src="[https://img.shields.io/badge/Qwen-LLM-6C5CE7?style=flat-square](https://img.shields.io/badge/Qwen-LLM-6C5CE7?style=flat-square)" />
-\</p>
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python" alt="Python" />
+  <img src="https://img.shields.io/badge/Qwen-Large%20Language%20Model-6C5CE7?style=flat-square" />
+</p>
 
-| Technology | Purpose                                      |
-| ---------- | -------------------------------------------- |
-| Python     | Backend development                          |
-| REST API   | Communication between clients and backend    |
-| Qwen       | Large Language Model for AI-powered guidance |
+| Technology | Purpose |
+|---|---|
+| Python | Backend development |
+| REST API | Client-server communication |
+| Qwen | Large Language Model for AI guidance |
 
-The backend is responsible for centralized data processing, AI requests, authentication, authorization, and application business logic.
+The backend handles centralized data processing, AI requests, authentication, authorization, and application business logic.
 
 ### 🎨 Design & Development Tools
 
-\<p>
-&#x20; \<img src="[https://skillicons.dev/icons?i=figma,github,vscode](https://skillicons.dev/icons?i=figma,github,vscode)" />
-\</p>
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=figma,github,vscode" alt="Figma, GitHub and VS Code" />
+</p>
 
-| Tool               | Purpose                             |
-| ------------------ | ----------------------------------- |
-| Claude Design      | UI/UX design and visual exploration |
-| Figma              | Design workflows                    |
-| GitHub             | Source code management              |
-| Visual Studio Code | Development environment             |
+| Tool | Purpose |
+|---|---|
+| Claude Design | UI/UX design and visual exploration |
+| Figma | Design workflows |
+| GitHub | Version control and collaboration |
+| Visual Studio Code | Development environment |
 
 ---
 
@@ -147,19 +142,19 @@ The backend is responsible for centralized data processing, AI requests, authent
 ```text
 WIJHA/
 │
-├── web/                         # Next.js web application
-│   ├── app/                     # Next.js App Router
-│   ├── public/                  # Static assets and images
+├── web/                         # Next.js application
+│   ├── app/                     # App Router
+│   ├── public/                  # Static assets
 │   ├── services/                # API integration
 │   ├── types/                   # TypeScript definitions
 │   ├── data/                    # Demo data
 │   └── package.json
 │
-├── mobile/                      # React Native / Expo application
+├── mobile/                      # React Native / Expo
 │   ├── app/                     # Expo Router screens
-│   ├── assets/                  # Images, fonts and icons
+│   ├── assets/                  # Images and fonts
 │   ├── components/              # Reusable components
-│   ├── services/                # Shared backend API client
+│   ├── services/                # Backend API client
 │   ├── hooks/                   # Custom hooks
 │   ├── app.json
 │   ├── eas.json
@@ -168,33 +163,36 @@ WIJHA/
 └── README.md
 ```
 
-*Note: The Python backend is maintained separately from this frontend repository.*
+*The Python backend is maintained separately from this frontend repository.*
 
 ---
 
 ## 🚀 Deployment
 
-WIJHA uses separate deployment workflows for its web and mobile applications.
+WIJHA uses different deployment workflows for its web and mobile applications.
 
-| Component               | Deployment platform         |
-| ----------------------- | --------------------------- |
-| Next.js Web Application | Vercel                      |
-| Mobile Web Export       | Vercel                      |
-| Android APK / AAB       | Expo EAS Build              |
-| iOS Application         | Expo EAS Build              |
-| Python Backend          | Backend hosting environment |
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=vercel" alt="Vercel" width="55" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Expo-EAS%20Build-000020?style=for-the-badge&logo=expo" />
+</p>
+
+| Component | Platform |
+|---|---|
+| Next.js Web Application | Vercel |
+| Mobile Web Export | Vercel |
+| Android APK / AAB | Expo EAS |
+| iOS Application | Expo EAS |
+| Python Backend | Backend hosting environment |
 
 ### 🌐 Web deployment
 
-The existing Next.js application is deployed through Vercel.
-
+- Hosting: Vercel
 - Project root: `web/`
 - Framework: Next.js
 - Build command: `npm run build`
 
 ### 📱 Mobile deployment
-
-The React Native application uses Expo and EAS.
 
 From the `mobile/` directory:
 
@@ -204,27 +202,29 @@ npx eas-cli login
 npx eas-cli build --profile preview --platform android
 ```
 
-For production Android builds:
+Production Android build:
 
 ```bash
 npx eas-cli build --profile production --platform android
 ```
 
-For iOS builds:
+iOS build:
 
 ```bash
 npx eas-cli build --profile production --platform ios
 ```
 
-### 🔗 Mobile Web Export
+### 🔗 Mobile Web Deployment
 
-The Expo application can also be exported for web deployment:
+The Expo application can also be exported for web:
 
 ```bash
 npx expo export --platform web
 ```
 
-The generated `dist/` directory can be deployed through Vercel.
+The generated `dist/` directory is deployed separately through Vercel.
+
+**Mobile Web Deployment:** [Open WIJHA Mobile](https://wijha-mobile-frontend-ahmed-amine-nammats-projects.vercel.app)
 
 ---
 
@@ -234,8 +234,8 @@ The generated `dist/` directory can be deployed through Vercel.
 
 - Node.js 24
 - npm
-- Python (for backend development)
-- Expo CLI / EAS CLI
+- Python (backend development)
+- Expo EAS CLI
 - Git
 
 ### 1. Clone the repository
@@ -262,7 +262,7 @@ cd mobile
 npm ci
 ```
 
-Create your local environment file:
+Configure environment variables:
 
 ```powershell
 Copy-Item .env.example .env
@@ -276,43 +276,43 @@ npm start
 
 ### 4. Configure the API connection
 
-The mobile and web applications must communicate with the same backend.
+Both applications must communicate with the same backend.
 
-Web environment variable:
+**Web — `.env.local`**
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=https://your-backend-domain.com
 ```
 
-Mobile environment variable:
+**Mobile — `.env`**
 
 ```env
 EXPO_PUBLIC_API_BASE_URL=https://your-backend-domain.com
 ```
 
-**Security:** Never expose API keys, passwords, private tokens, or backend credentials through public frontend environment variables.
+> 🔒 Never expose API keys, passwords, private tokens, or backend credentials through public frontend environment variables.
 
 ---
 
 ## 🤖 AI-Powered Guidance
 
-WIJHA integrates Qwen as its Large Language Model to support personalized educational and career guidance.
+WIJHA integrates **Qwen** as its Large Language Model to support personalized educational and career guidance.
 
 Potential AI capabilities include:
 
-- Personalized career recommendations.
-- Educational path exploration.
-- Interest and skills analysis.
-- Interactive AI career assistant.
-- Guidance based on academic progress.
+- 🎯 Personalized career recommendations.
+- 🎓 Educational path exploration.
+- 🧠 Interest and skills analysis.
+- 💬 Interactive AI career assistant.
+- 📈 Guidance based on academic progress.
 
-AI recommendations are intended to support decision-making, not replace human judgment.
+AI recommendations are designed to support decision-making, not replace human judgment.
 
 ---
 
 ## 🔐 Privacy & Child Protection
 
-Because WIJHA is designed to support children and young people, privacy and responsible AI are fundamental design principles.
+Because WIJHA is designed for children and young people, privacy and responsible AI are fundamental principles.
 
 The production backend must enforce:
 
@@ -320,9 +320,9 @@ The production backend must enforce:
 - Age-appropriate consent management.
 - Parent-child account relationships.
 - Permission-based access to children's information.
-- Secure handling of academic reports.
+- Secure academic report handling.
 - Data export and account deletion.
-- Appropriate protection of personal information.
+- Protection of personal information.
 
 **Important:** Frontend role selection alone must never grant parental access. All permissions and consent checks must be validated by the backend.
 
@@ -330,7 +330,7 @@ The production backend must enforce:
 
 ## 📋 Development Roadmap
 
-- [x] WIJHA project concept and identity.
+- [x] Project concept and identity.
 - [x] Web application development.
 - [x] Next.js deployment on Vercel.
 - [x] Mobile application architecture.
@@ -340,12 +340,12 @@ The production backend must enforce:
 - [ ] Complete shared Python backend integration.
 - [ ] Production authentication and authorization.
 - [ ] Parent-child linking and consent management.
-- [ ] Complete AI-powered guidance integration.
+- [ ] Complete AI guidance integration.
 - [ ] Academic report processing and validation.
 - [ ] Push notification integration.
 - [ ] Android and iOS production releases.
 
-*Roadmap items reflect project milestones, not necessarily completed production capabilities.*
+*Roadmap items represent project milestones, not necessarily completed production capabilities.*
 
 ---
 
@@ -353,12 +353,14 @@ The production backend must enforce:
 
 We believe every child has unique potential.
 
-WIJHA aims to make educational and career guidance more accessible, personalized, and understandable by combining technology with responsible human-centered AI.
+WIJHA aims to make educational and career guidance more accessible, personalized, and understandable by combining technology with responsible, human-centered AI.
 
-**WIJHA — Your Potential. Your Path. Your Future.**
+<h3 align="center">WIJHA — Your Potential. Your Path. Your Future.</h3>
 
----
+<p align="center">
+  Made with 💚 for the next generation.
+</p>
 
-\<p align="center">   Made with 💚 for the next generation. \</p>
-
-\<p align="center">   \<b>WIJHA © 2026\</b> \</p>
+<p align="center">
+  <b>WIJHA © 2026</b>
+</p>
