@@ -19,6 +19,7 @@ export function AssistantPage({ language }: AssistantPageProps) {
   const [message, setMessage] = useState("");
   const [thread, setThread] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState("");
 
   const welcomeMessage = localized(
     language,
@@ -35,15 +36,22 @@ export function AssistantPage({ language }: AssistantPageProps) {
   const sendMessage = async () => {
     const content = message.trim();
     if (!content || isSending) return;
+    setError("");
     setThread((current) => [...current, { from: "user", text: content }]);
     setMessage("");
     setIsSending(true);
     try {
-      const response = await careerApi.sendAssistantMessage(content);
+      const response = await careerApi.sendAssistantMessage(content, language);
       setThread((current) => [
         ...current,
         { from: "assistant", text: response.reply },
       ]);
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : localized(language, "Une erreur est survenue.", "Something went wrong.", "حدث خطأ."),
+      );
     } finally {
       setIsSending(false);
     }
@@ -145,6 +153,7 @@ export function AssistantPage({ language }: AssistantPageProps) {
               {item.text}
             </p>
           ))}
+          {error ? <p className="assistant message-error">{error}</p> : null}
         </div>
         <div className="message-form">
           <input

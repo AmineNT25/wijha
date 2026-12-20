@@ -37,7 +37,10 @@ export default function AssistantScreen() {
     setMessages((current) => [...current, { role: "user", text: message.trim() }]);
     reset();
     try {
-      const response = await careerApi.sendAssistantMessage(message.trim());
+      const response = await careerApi.sendAssistantMessage(
+        message.trim(),
+        language,
+      );
       setMessages((current) => [
         ...current,
         { role: "assistant", text: response.reply },

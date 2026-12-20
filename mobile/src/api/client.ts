@@ -3,8 +3,10 @@ import * as SecureStore from "expo-secure-store";
 import type {
   DashboardData,
   DashboardResult,
+  SchoolReportAnalysis,
   SchoolReportAsset,
 } from "@/src/api/contracts";
+import type { Language } from "@/src/i18n";
 import { demoDashboard } from "@/src/data/demoDashboard";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
@@ -95,7 +97,10 @@ export const careerApi = {
 
   async uploadSchoolReport(
     asset: SchoolReportAsset,
-  ): Promise<{ jobId: string }> {
+  ): Promise<SchoolReportAnalysis> {
+    if (!asset.name.toLowerCase().endsWith(".pdf")) {
+      throw new ApiError("Only text-based PDF school reports are supported.");
+    }
     const localFile = await fetch(asset.uri);
     if (!localFile.ok) {
       throw new ApiError("Could not read the selected school report.");
@@ -106,15 +111,18 @@ export const careerApi = {
       type: asset.mimeType,
     });
     formData.append("file", file, asset.name);
-    return request<{ jobId: string }>("/api/v1/school-reports", {
+    return request<SchoolReportAnalysis>("/api/v1/school-reports", {
       body: formData,
       method: "POST",
     });
   },
 
-  async sendAssistantMessage(message: string): Promise<{ reply: string }> {
+  async sendAssistantMessage(
+    message: string,
+    language: Language,
+  ): Promise<{ reply: string }> {
     return request<{ reply: string }>("/api/v1/assistant/messages", {
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, language }),
       method: "POST",
     });
   },

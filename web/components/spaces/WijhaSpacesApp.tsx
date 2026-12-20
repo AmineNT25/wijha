@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import "@/app/spaces/spaces.css";
 import { careerApi } from "@/services/careerApi";
-import type { DashboardData, Language, SpacePage, UserRole } from "@/types/career";
+import type { DashboardData, SpacePage, UserRole } from "@/types/career";
+import { useWijhaPreferences } from "@/state/preferences";
 import { SpacesShell } from "./SpacesShell";
 import { ChildParentDashboard } from "./ChildParentDashboard";
 import { SchoolPage } from "./SchoolPage";
@@ -14,6 +15,7 @@ import { ReportsPage } from "./ReportsPage";
 
 export function WijhaSpacesApp() {
   const searchParams = useSearchParams();
+  const { language, setLanguage, theme, setTheme } = useWijhaPreferences();
   const initialRole: UserRole =
     searchParams.get("role") === "parent" ? "parent" : "child";
   const initialPageParam = searchParams.get("page");
@@ -26,11 +28,14 @@ export function WijhaSpacesApp() {
       : "dashboard";
 
   const [page, setPage] = useState<SpacePage>(initialPage);
-  const [language, setLanguage] = useState<Language>("fr");
   const [role, setRole] = useState<UserRole>(initialRole);
-  const [darkMode, setDarkMode] = useState(false);
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  }, [language]);
 
   useEffect(() => {
     let active = true;
@@ -53,11 +58,11 @@ export function WijhaSpacesApp() {
 
   return (
     <SpacesShell
-      darkMode={darkMode}
+      darkMode={theme === "dark"}
       language={language}
       onChangeLanguage={setLanguage}
       onSelectPage={setPage}
-      onToggleDarkMode={setDarkMode}
+      onToggleDarkMode={(isDark) => setTheme(isDark ? "dark" : "light")}
       onToggleRole={() =>
         setRole((value) => (value === "child" ? "parent" : "child"))
       }

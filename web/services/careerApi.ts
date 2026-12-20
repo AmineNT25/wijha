@@ -1,5 +1,9 @@
 import { mockDashboard } from "@/data/mockDashboard";
-import type { DashboardData } from "@/types/career";
+import type {
+  DashboardData,
+  Language,
+  SchoolReportAnalysis,
+} from "@/types/career";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
 
@@ -30,25 +34,34 @@ export const careerApi = {
     return request<DashboardData>("/api/v1/dashboard");
   },
 
-  async uploadSchoolReport(file: File): Promise<{ jobId: string }> {
-    if (!API_BASE_URL) return Promise.resolve({ jobId: "preview_job" });
+  async uploadSchoolReport(file: File): Promise<SchoolReportAnalysis> {
+    if (!API_BASE_URL) {
+      throw new Error("Connect the WIJHA backend to analyze a school report.");
+    }
     const formData = new FormData();
     formData.append("file", file);
-    return request<{ jobId: string }>("/api/v1/school-reports", {
+    return request<SchoolReportAnalysis>("/api/v1/school-reports", {
       body: formData,
       method: "POST",
     });
   },
 
-  async sendAssistantMessage(message: string): Promise<{ reply: string }> {
+  async sendAssistantMessage(
+    message: string,
+    language: Language,
+  ): Promise<{ reply: string }> {
     if (!API_BASE_URL) {
+      const reply = {
+        en: "The AI guide will be available once the WIJHA backend is connected.",
+        fr: "Le guide IA sera disponible après la connexion au backend WIJHA.",
+        ar: "سيصبح المرشد الذكي متاحاً بعد ربط خادم WIJHA.",
+      }[language];
       return Promise.resolve({
-        reply:
-          "Le service IA sera disponible après la connexion au backend.",
+        reply,
       });
     }
     return request<{ reply: string }>("/api/v1/assistant/messages", {
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, language }),
       method: "POST",
     });
   },

@@ -1,14 +1,14 @@
 .career-app {
-  --bg: #ffffff;
-  --surface: #f4f7f8;
+  --bg: #f3f4f8;
+  --surface: #f5f6f9;
   --surface-raised: #ffffff;
-  --ink: #10285f;
+  --ink: #142957;
   --muted: #667387;
   --line: #dfe5e9;
-  --nav: #10285f;
-  --accent: #d8f024;
-  --orange: #ff671f;
-  --accent-soft: #f4facb;
+  --nav: #0e1e4a;
+  --accent: #c8e028;
+  --orange: #f47920;
+  --accent-soft: #f3f7df;
   min-height: 100vh;
   color: var(--ink);
   background: var(--bg);
@@ -24,6 +24,8 @@
   --muted: #9ca9bc;
   --line: #2b3955;
   --nav: #071a43;
+  --accent: #c8e028;
+  --orange: #f47920;
   --accent-soft: #263b55;
 }
 
@@ -343,43 +345,47 @@
   text-transform: uppercase;
 }
 
-.hero {
+.dashboard-heading {
   display: grid;
-  min-height: 250px;
-  grid-template-columns: 1.4fr 0.6fr;
-  align-items: end;
-  gap: 70px;
-  padding: 42px 46px;
-  color: #ffffff;
-  background:
-    linear-gradient(110deg, rgba(16, 40, 95, 0.99), rgba(26, 55, 113, 0.96)),
-    #10285f;
-  border-radius: 5px 28px 5px 28px;
-  box-shadow: 0 18px 42px rgba(11, 19, 43, 0.15);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 22px;
 }
 
-.hero .overline {
-  color: #d8f024;
+.dashboard-heading h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(30px, 3.2vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 
-.hero h1,
+.dashboard-heading .hero-copy {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.dashboard-heading .secondary-button {
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+}
+
 .page-heading h1,
 .assistant-intro h1 {
   margin: 0;
   font-size: clamp(31px, 4vw, 48px);
   line-height: 1.04;
   letter-spacing: -0.035em;
-}
-
-.hero-copy {
-  margin: 12px 0 24px;
-  color: #b7c1d0;
-  font-size: 14px;
-}
-
-.hero-actions {
-  display: flex;
-  gap: 10px;
 }
 
 .primary-button,
@@ -403,53 +409,9 @@
   border: 1px solid #45516a;
 }
 
-.profile-progress {
-  align-self: center;
-  padding: 23px;
-  background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 14px;
-}
-
-.progress-value {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.progress-value strong {
-  font-size: 28px;
-}
-
-.progress-value span {
-  color: #a6b2c4;
-  font-size: 10px;
-}
-
-.progress-bar {
-  height: 5px;
-  margin: 14px 0 12px;
-  overflow: hidden;
-  background: #37435d;
-  border-radius: 5px;
-}
-
-.progress-bar span {
-  display: block;
-  height: 100%;
-  background: #d8f024;
-}
-
-.profile-progress p {
-  margin: 0;
-  color: #8f9bb0;
-  font-size: 9px;
-  line-height: 1.5;
-}
-
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin: 18px 0;
 }
@@ -465,25 +427,32 @@
 
 .stat-card {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  padding: 18px 20px;
+  min-height: 120px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: 10px;
+  padding: 20px;
 }
 
 .stat-card p {
-  grid-column: 1 / -1;
-  margin: 0 0 12px;
+  margin: 0;
   color: var(--muted);
   font-size: 10px;
 }
 
 .stat-card strong {
-  font-size: 24px;
+  overflow: hidden;
+  font-size: clamp(20px, 2vw, 26px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stat-card span {
-  color: #e75818;
+  overflow: hidden;
+  color: var(--muted);
   font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dashboard-grid {
@@ -566,10 +535,17 @@
 
 .text-button {
   padding: 0;
-  color: #d84f12;
+  color: var(--orange);
   font-size: 10px;
   background: transparent;
   border: 0;
+}
+
+.empty-state {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
 }
 
 .school-panel .section-heading {
@@ -591,7 +567,7 @@
 
 .subject-row {
   display: grid;
-  grid-template-columns: 120px 1fr 24px 38px;
+  grid-template-columns: 120px 1fr 24px;
   align-items: center;
   gap: 12px;
   font-size: 10px;
@@ -611,7 +587,7 @@
 }
 
 .positive {
-  color: #d84f12;
+  color: var(--orange);
 }
 
 .negative {
@@ -808,6 +784,35 @@
   color: var(--muted);
   font-size: 8px;
   line-height: 1.5;
+}
+
+.report-analysis {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.report-analysis > strong {
+  font-size: 10px;
+}
+
+.report-analysis-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.report-analysis-row b {
+  color: var(--orange);
+}
+
+.upload-card [role="alert"] {
+  color: var(--orange);
 }
 
 .careers-heading input {
@@ -1079,6 +1084,10 @@
     grid-template-columns: 1fr;
   }
 
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .upload-card {
     max-width: none;
   }
@@ -1127,37 +1136,28 @@
     padding: 22px 17px 35px;
   }
 
-  .hero {
-    min-height: auto;
+  .dashboard-heading {
     grid-template-columns: 1fr;
-    gap: 26px;
-    padding: 29px 24px;
-    border-radius: 16px;
+    gap: 16px;
   }
 
-  .hero h1,
+  .dashboard-actions {
+    width: 100%;
+  }
+
+  .dashboard-heading h1,
   .page-heading h1,
   .assistant-intro h1 {
     font-size: 31px;
   }
 
-  .profile-progress {
-    padding: 17px;
-  }
-
-  .stats-grid {
-    grid-template-columns: 1fr;
+  .dashboard-actions > button {
+    flex: 1;
   }
 
   .stat-card {
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .stat-card p {
-    grid-column: auto;
-    margin: 0;
+    min-height: 108px;
+    padding: 15px;
   }
 
   .page-heading {
@@ -1196,7 +1196,7 @@
   }
 
   .mobile-navigation button.active {
-    color: #d84f12;
+      color: var(--orange);
     font-weight: 700;
   }
 
@@ -1220,21 +1220,12 @@
     white-space: nowrap;
   }
 
-  .hero-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
   .panel {
     padding: 21px;
   }
 
   .subject-row {
     grid-template-columns: 95px 1fr 21px;
-  }
-
-  .subject-row small {
-    display: none;
   }
 
   .section-heading.horizontal {

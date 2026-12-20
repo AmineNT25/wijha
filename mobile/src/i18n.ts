@@ -46,17 +46,16 @@ const translations = {
     dark: "Sombre",
     schoolResults: "Résultats scolaires",
     schoolResultsHint:
-      "Choisis un bulletin PDF ou une photo. Les notes extraites devront être confirmées par une personne autorisée.",
+      "Choisis un bulletin PDF contenant du texte (5 Mo maximum). Les notes extraites restent à vérifier et ne sont pas enregistrées.",
     choosePdf: "Choisir un PDF",
-    choosePhoto: "Choisir une photo",
-    takePhoto: "Prendre une photo",
     uploadReport: "Envoyer le bulletin",
     pendingUpload: "En attente de connexion au service WIJHA.",
-    fileTooLarge: "Le fichier ne doit pas dépasser 10 Mo.",
+    fileTooLarge: "Le fichier ne doit pas dépasser 5 Mo.",
     selectReport: "Choisis d’abord un bulletin.",
     notificationDenied: "Les notifications n’ont pas été autorisées.",
     uploadSuccess:
-      "Document envoyé. Les informations extraites ne sont pas validées.",
+      "Notes extraites. Elles doivent être vérifiées et ne sont pas enregistrées.",
+    reviewExtractedNotes: "Notes extraites · à vérifier",
     notificationPermissions: "Rappels",
     enableReminders: "Autoriser les notifications",
     notificationPermissionHint:
@@ -113,17 +112,16 @@ const translations = {
     dark: "Dark",
     schoolResults: "School results",
     schoolResultsHint:
-      "Choose a PDF report or photo. Extracted grades must be confirmed by an authorized person.",
+      "Choose a text-based PDF report (5 MB maximum). Extracted grades need review and are not saved.",
     choosePdf: "Choose a PDF",
-    choosePhoto: "Choose a photo",
-    takePhoto: "Take a photo",
     uploadReport: "Send report",
     pendingUpload: "Waiting for a WIJHA service connection.",
-    fileTooLarge: "The file must be 10 MB or smaller.",
+    fileTooLarge: "The file must be 5 MB or smaller.",
     selectReport: "Choose a report first.",
     notificationDenied: "Notifications were not allowed.",
     uploadSuccess:
-      "Document sent. Extracted information is not yet validated.",
+      "Grades extracted. They need review and are not saved.",
+    reviewExtractedNotes: "Extracted grades · review required",
     notificationPermissions: "Reminders",
     enableReminders: "Allow notifications",
     notificationPermissionHint:
@@ -179,16 +177,15 @@ const translations = {
     dark: "داكن",
     schoolResults: "النتائج الدراسية",
     schoolResultsHint:
-      "اختر بيان النقط بصيغة PDF أو صورة. يجب تأكيد النقط المستخرجة من شخص مخول.",
+      "اختر بيان نقط PDF يحتوي على نص (بحد أقصى 5 ميغابايت). يجب مراجعة النقط المستخرجة وهي غير محفوظة.",
     choosePdf: "اختر ملف PDF",
-    choosePhoto: "اختر صورة",
-    takePhoto: "التقط صورة",
     uploadReport: "إرسال البيان",
     pendingUpload: "في انتظار الاتصال بخدمة WIJHA.",
-    fileTooLarge: "يجب ألا يتجاوز حجم الملف 10 ميغابايت.",
+    fileTooLarge: "يجب ألا يتجاوز حجم الملف 5 ميغابايت.",
     selectReport: "اختر بيان النقط أولاً.",
     notificationDenied: "لم يتم السماح بالإشعارات.",
-    uploadSuccess: "تم إرسال الوثيقة. لم يتم التحقق من المعلومات المستخرجة.",
+    uploadSuccess: "تم استخراج النقط. يجب مراجعتها وهي غير محفوظة.",
+    reviewExtractedNotes: "النقط المستخرجة · تتطلب المراجعة",
     notificationPermissions: "التذكيرات",
     enableReminders: "السماح بالإشعارات",
     notificationPermissionHint:
@@ -212,7 +209,12 @@ export function isRtl(language: Language): boolean {
   return language === "ar";
 }
 
-export function learningStage(age: number, language: Language): string {
+export function learningStage(age: number | null, language: Language): string {
+  if (age === null) {
+    if (language === "ar") return "المرحلة الدراسية غير محددة";
+    if (language === "en") return "Learning stage not specified";
+    return "Étape du parcours non précisée";
+  }
   if (language === "ar") {
     if (age <= 11) return `الابتدائي · ${age} سنة`;
     if (age <= 15) return `الإعدادي · ${age} سنة`;

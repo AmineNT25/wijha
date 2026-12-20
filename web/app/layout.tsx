@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full scroll-smooth antialiased">
-      <body className="min-h-full flex flex-col bg-[#0A1638] text-white selection:bg-[#C8E028] selection:text-[#0E1E4A]">
+      <body className="min-h-full flex flex-col selection:bg-[#C8E028] selection:text-[#0E1E4A]">
         {children}
       </body>
     </html>

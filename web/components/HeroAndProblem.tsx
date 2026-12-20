@@ -5,29 +5,48 @@ import Link from "next/link";
 import { LandingContent } from "@/data/landingContent";
 import { ArrowRightIcon } from "./Icons";
 
+type ThemeMode = "light" | "dark";
+
 interface SectionProps {
   content: LandingContent;
+  theme: ThemeMode;
 }
 
-export function HeroAndProblem({ content }: SectionProps) {
+export function HeroAndProblem({ content, theme }: SectionProps) {
+  const isDark = theme === "dark";
+
   return (
     <section
       id="top"
-      className="relative box-border flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-navy-radial py-16 sm:py-24 lg:py-28"
+      className={`relative box-border flex min-h-[calc(100svh-4rem)] items-center overflow-hidden py-16 sm:py-24 lg:py-28 ${
+        isDark ? "bg-navy-radial text-white" : "bg-[#F3F4F8] text-[#142957]"
+      }`}
     >
-      <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-[3rem] bg-[#1D3578]/50 blur-[1px]" />
-      <div className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-[#243060]/50" />
+      <div
+        className={`pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-[3rem] blur-[1px] ${
+          isDark ? "bg-[#1D3578]/50" : "bg-[#dce4ef]"
+        }`}
+      />
+      <div
+        className={`pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full ${
+          isDark ? "bg-[#243060]/50" : "bg-[#e6ebf2]"
+        }`}
+      />
 
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
-          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-[4rem] lg:leading-[1.05]">
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-[4rem] lg:leading-[1.05]">
             {content.hero.titleLine1}{" "}
             <span className="block text-[#C8E028]">
               {content.hero.titleHighlight}
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-200 sm:text-xl">
+          <p
+            className={`mt-6 max-w-xl text-lg leading-relaxed sm:text-xl ${
+              isDark ? "text-slate-200" : "text-slate-600"
+            }`}
+          >
             {content.hero.subtitle}
           </p>
 

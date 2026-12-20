@@ -11,7 +11,7 @@ export interface DashboardData {
   user: {
     id: string;
     firstName: string;
-    age: number;
+    age: number | null;
   };
   profileCompletion: number;
   average: number;
@@ -30,4 +30,11 @@ export interface SchoolReportAsset {
   uri: string;
   name: string;
   mimeType: string;
+}
+
+export interface SchoolReportAnalysis {
+  jobId: string;
+  status: "review_required";
+  notes: Record<string, number>;
+  validated: false;
 }

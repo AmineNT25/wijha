@@ -84,23 +84,6 @@ export default function HomeScreen() {
         </Card>
       )}
 
-      <Card style={styles.progressCard}>
-        <View style={styles.progressHeader}>
-          <AppText language={language} style={styles.metricLabel}>
-            {translate(language, "progress")}
-          </AppText>
-          <AppText language={language} style={styles.progressValue}>
-            {data.profileCompletion}%
-          </AppText>
-        </View>
-        <View style={[styles.progressTrack, { backgroundColor: palette.soft }]}>
-          <View style={makeProgressStyle(data.profileCompletion, palette.accent)} />
-        </View>
-        <AppText language={language} style={[styles.supportingText, { color: palette.muted }]}>
-          {translate(language, "suggestionsOnly")}
-        </AppText>
-      </Card>
-
       <View style={styles.stats}>
         <Card style={styles.statCard}>
           <Feather color={palette.orange} name="book-open" size={20} />
@@ -118,6 +101,24 @@ export default function HomeScreen() {
           </AppText>
           <AppText language={language} style={[styles.statLabel, { color: palette.muted }]}>
             {translate(language, "careers")}
+          </AppText>
+        </Card>
+        <Card style={styles.statCard}>
+          <Feather color={palette.orange} name="user-check" size={20} />
+          <AppText language={language} style={styles.statValue}>
+            {data.profileCompletion}%
+          </AppText>
+          <AppText language={language} style={[styles.statLabel, { color: palette.muted }]}>
+            {translate(language, "progress")}
+          </AppText>
+        </Card>
+        <Card style={styles.statCard}>
+          <Feather color={palette.orange} name="book" size={20} />
+          <AppText language={language} style={styles.statValue}>
+            {data.subjects.length}
+          </AppText>
+          <AppText language={language} style={[styles.statLabel, { color: palette.muted }]}>
+            {translate(language, "subjects")}
           </AppText>
         </Card>
       </View>
@@ -254,21 +255,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
   },
-  progressCard: {
-    gap: 10,
-  },
-  progressHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
   metricLabel: {
     fontSize: 14,
     fontWeight: "700",
-  },
-  progressValue: {
-    fontSize: 21,
-    fontWeight: "800",
   },
   progressTrack: {
     height: 9,
@@ -281,11 +270,13 @@ const styles = StyleSheet.create({
   },
   stats: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
   },
   statCard: {
-    flex: 1,
-    minHeight: 122,
+    flexBasis: "47%",
+    flexGrow: 1,
+    minHeight: 118,
     justifyContent: "center",
     alignItems: "flex-start",
     gap: 5,

@@ -1,16 +1,16 @@
 # WIJHA Mobile
 
-React Native + Expo Router application for iOS and Android. The project reuses
-the WIJHA brand and the web client's currently documented API paths; it does not
-create a separate backend, database, authentication service, or AI provider.
+React Native + Expo Router application for iOS and Android. It connects to the
+shared FastAPI backend and supports French, English, Arabic RTL, and light/dark
+themes.
 
 ## Requirements
 
 - Node.js 24+
 - npm
 - Expo Go for a quick preview, or Android Studio / Xcode for native development
-- An HTTPS backend origin for live data; see the API limitations in the root
-  [README](../README.md#backend-contract-needed-for-production)
+- An HTTPS backend origin for deployed builds; see the root
+  [README](../README.md#local-development)
 
 ## Install and run
 
@@ -49,9 +49,10 @@ submissions; configure app-store accounts and review before submitting.
 
 ## Current integration boundary
 
-The repository currently has no backend source or documented authentication
-contract. The app can consume the web client's dashboard, school-report upload,
-and assistant routes when configured. Login/registration, parent-child
-permissions, validated report results, server-backed careers/goals/reports, and
-remote push notification delivery remain blocked on shared backend endpoints.
-See the root README for the endpoint checklist.
+The repository includes an authenticated backend and a separate Ollama-based
+AI service. Configure `EXPO_PUBLIC_API_BASE_URL` with the backend origin and
+configure the backend's private `LLM_API_BASE_URL` with the LLM service URL.
+Login/registration screens, report review/confirmation, server-backed goals,
+and remote push notification delivery are not yet implemented. Parent/child
+authorization must remain enforced by the backend, not inferred from a local
+role choice. See the root README and `backend/README.md`.

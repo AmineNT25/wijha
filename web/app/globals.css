@@ -26,6 +26,8 @@
 
 body {
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif;
+  background: #f3f4f8;
+  color: #142957;
 }
 
 .bg-navy-radial {

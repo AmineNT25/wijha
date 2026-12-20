@@ -1,10 +1,10 @@
 export type ThemeMode = "light" | "dark";
 
 export const colors = {
-  navy: "#142957",
-  lime: "#B8D92E",
-  orange: "#F47C20",
-  cream: "#F6F7EA",
+  navy: "#0E1E4A",
+  lime: "#C8E028",
+  orange: "#F47920",
+  cream: "#F3F4F8",
   white: "#FFFFFF",
 };
 
@@ -13,24 +13,24 @@ export const themes = {
     background: colors.cream,
     surface: colors.white,
     text: colors.navy,
-    muted: "#68758A",
-    border: "#E2E7EA",
+    muted: "#667387",
+    border: "#DFE5E9",
     accent: colors.lime,
     accentText: colors.navy,
     orange: colors.orange,
-    soft: "#EEF3D5",
+    soft: "#F3F7DF",
     tab: "#FFFFFF",
   },
   dark: {
-    background: "#0B1733",
-    surface: "#14264A",
+    background: "#09183B",
+    surface: "#112B62",
     text: "#F7F8FC",
-    muted: "#B0BACB",
-    border: "#2B3C5D",
+    muted: "#9CA9BC",
+    border: "#2B3955",
     accent: colors.lime,
     accentText: colors.navy,
-    orange: "#FF9A4D",
-    soft: "#203452",
+    orange: colors.orange,
+    soft: "#263B55",
     tab: "#101F3D",
   },
 } as const;

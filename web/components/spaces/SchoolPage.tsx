@@ -3,7 +3,11 @@
 import React, { useState } from "react";
 import { localized, spaceCopy, subjectLabel } from "@/data/spacesCopy";
 import { careerApi } from "@/services/careerApi";
-import type { DashboardData, Language } from "@/types/career";
+import type {
+  DashboardData,
+  Language,
+  SchoolReportAnalysis,
+} from "@/types/career";
 
 interface SchoolPageProps {
   data: DashboardData;
@@ -14,6 +18,8 @@ export function SchoolPage({ data, language }: SchoolPageProps) {
   const t = spaceCopy[language];
   const [fileName, setFileName] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [analysis, setAnalysis] = useState<SchoolReportAnalysis | null>(null);
+  const [uploadError, setUploadError] = useState("");
   const [uploadState, setUploadState] = useState<"idle" | "uploading" | "ready">(
     "idle",
   );
@@ -21,8 +27,18 @@ export function SchoolPage({ data, language }: SchoolPageProps) {
   const prepareAnalysis = async () => {
     if (!selectedFile) return;
     setUploadState("uploading");
-    await careerApi.uploadSchoolReport(selectedFile);
-    setUploadState("ready");
+    setUploadError("");
+    try {
+      setAnalysis(await careerApi.uploadSchoolReport(selectedFile));
+      setUploadState("ready");
+    } catch (reason) {
+      setUploadError(
+        reason instanceof Error
+          ? reason.message
+          : localized(language, "Une erreur est survenue.", "Something went wrong.", "حدث خطأ."),
+      );
+      setUploadState("idle");
+    }
   };
 
   return (
@@ -92,12 +108,14 @@ export function SchoolPage({ data, language }: SchoolPageProps) {
           <h2>{t.uploadTitle}</h2>
           <p>{fileName || t.uploadHint}</p>
           <input
-            accept=".pdf,.jpg,.jpeg,.png"
+            accept=".pdf,application/pdf"
             id="report-file"
             onChange={(event) => {
               const file = event.target.files?.[0] ?? null;
               setSelectedFile(file);
               setFileName(file?.name ?? "");
+              setAnalysis(null);
+              setUploadError("");
               setUploadState("idle");
             }}
             type="file"
@@ -118,9 +136,9 @@ export function SchoolPage({ data, language }: SchoolPageProps) {
                 : uploadState === "ready"
                   ? localized(
                       language,
-                      "Analyse programmée",
-                      "Analysis scheduled",
-                      "تمت برمجة التحليل",
+                      "Notes extraites",
+                      "Grades extracted",
+                      "تم استخراج النقط",
                     )
                   : localized(
                       language,
@@ -133,11 +151,30 @@ export function SchoolPage({ data, language }: SchoolPageProps) {
           <small>
             {localized(
               language,
-              "Le document sera vérifié avant toute analyse.",
-              "The document will be checked before analysis.",
-              "سيتم التحقق من الوثيقة قبل تحليلها.",
+              "Les notes extraites restent à vérifier et ne sont pas enregistrées.",
+              "Extracted grades must be reviewed and are not saved.",
+              "يجب مراجعة النقط المستخرجة، وهي غير محفوظة.",
             )}
           </small>
+          {uploadError ? <small role="alert">{uploadError}</small> : null}
+          {analysis ? (
+            <div className="report-analysis" aria-live="polite">
+              <strong>
+                {localized(
+                  language,
+                  "Notes extraites · à vérifier",
+                  "Extracted grades · review required",
+                  "النقط المستخرجة · تتطلب المراجعة",
+                )}
+              </strong>
+              {Object.entries(analysis.notes).map(([subject, grade]) => (
+                <div className="report-analysis-row" key={subject}>
+                  <span>{subject}</span>
+                  <b>{grade}/20</b>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </aside>
       </div>
     </>

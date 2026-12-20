@@ -42,6 +42,7 @@ export function SpacesShell({
       className="career-app"
       data-theme={darkMode ? "dark" : "light"}
       dir={language === "ar" ? "rtl" : "ltr"}
+      lang={language}
     >
       <aside className="app-sidebar">
         <Link className="logo" href="/">

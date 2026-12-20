@@ -1,19 +1,15 @@
 import { Feather } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
-import * as ImagePicker from "expo-image-picker";
 import * as Notifications from "expo-notifications";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  Image,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { careerApi, isApiConfigured } from "@/src/api/client";
-import type { SchoolReportAsset } from "@/src/api/contracts";
+import type {
+  SchoolReportAnalysis,
+  SchoolReportAsset,
+} from "@/src/api/contracts";
 import {
   ActionButton,
   AppText,
@@ -48,15 +44,16 @@ export default function ProfileScreen() {
     queryFn: careerApi.getDashboard,
   });
   const [reportAsset, setReportAsset] = useState<SchoolReportAsset | null>(null);
+  const [reportAnalysis, setReportAnalysis] =
+    useState<SchoolReportAnalysis | null>(null);
   const [reportNotice, setReportNotice] = useState("");
   const [notificationNotice, setNotificationNotice] = useState("");
 
   const uploadReport = useMutation({
     mutationFn: careerApi.uploadSchoolReport,
-    onSuccess: ({ jobId }) => {
-      setReportNotice(
-        `${translate(language, "uploadSuccess")} (${jobId})`,
-      );
+    onSuccess: (analysis) => {
+      setReportAnalysis(analysis);
+      setReportNotice(translate(language, "uploadSuccess"));
     },
     onError: (reason) => {
       setReportNotice(
@@ -68,13 +65,13 @@ export default function ProfileScreen() {
   const selectDocument = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
-        type: ["application/pdf", "image/jpeg", "image/png"],
+        type: "application/pdf",
         copyToCacheDirectory: true,
         multiple: false,
       });
       if (!result.canceled && result.assets[0]) {
         const file = result.assets[0];
-        if (file.size && file.size > 10 * 1024 * 1024) {
+        if (file.size && file.size > 5 * 1024 * 1024) {
           setReportNotice(translate(language, "fileTooLarge"));
           return;
         }
@@ -83,38 +80,7 @@ export default function ProfileScreen() {
           name: file.name,
           mimeType: file.mimeType ?? "application/pdf",
         });
-        setReportNotice("");
-      }
-    } catch (reason) {
-      setReportNotice(
-        reason instanceof Error ? reason.message : translate(language, "error"),
-      );
-    }
-  };
-
-  const selectPhoto = async (useCamera: boolean) => {
-    try {
-      const permission = useCamera
-        ? await ImagePicker.requestCameraPermissionsAsync()
-        : await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted) {
-        setReportNotice(translate(language, "error"));
-        return;
-      }
-      const result = useCamera
-        ? await ImagePicker.launchCameraAsync({ mediaTypes: ["images"] })
-        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"] });
-      if (!result.canceled && result.assets[0]) {
-        const image = result.assets[0];
-        if (image.fileSize && image.fileSize > 10 * 1024 * 1024) {
-          setReportNotice(translate(language, "fileTooLarge"));
-          return;
-        }
-        setReportAsset({
-          uri: image.uri,
-          name: image.fileName ?? `school-report-${Date.now()}.jpg`,
-          mimeType: image.mimeType ?? "image/jpeg",
-        });
+        setReportAnalysis(null);
         setReportNotice("");
       }
     } catch (reason) {
@@ -203,23 +169,9 @@ export default function ProfileScreen() {
         <AppText language={language} style={styles.fileName}>
           {reportAsset?.name ?? translate(language, "selectReport")}
         </AppText>
-        {reportAsset?.mimeType.startsWith("image/") ? (
-          <Image
-            accessibilityLabel={reportAsset.name}
-            resizeMode="cover"
-            source={{ uri: reportAsset.uri }}
-            style={[styles.reportPreview, { borderColor: palette.border }]}
-          />
-        ) : null}
         <View style={styles.buttonGroup}>
           <ActionButton onPress={() => void selectDocument()} variant="secondary">
             {translate(language, "choosePdf")}
-          </ActionButton>
-          <ActionButton onPress={() => void selectPhoto(false)} variant="secondary">
-            {translate(language, "choosePhoto")}
-          </ActionButton>
-          <ActionButton onPress={() => void selectPhoto(true)} variant="secondary">
-            {translate(language, "takePhoto")}
           </ActionButton>
           <ActionButton
             disabled={uploadReport.isPending}
@@ -234,6 +186,23 @@ export default function ProfileScreen() {
           <AppText language={language} style={[styles.note, { color: palette.orange }]}>
             {reportNotice}
           </AppText>
+        ) : null}
+        {reportAnalysis ? (
+          <View style={styles.analysis}>
+            <AppText language={language} style={styles.preferenceTitle}>
+              {translate(language, "reviewExtractedNotes")}
+            </AppText>
+            {Object.entries(reportAnalysis.notes).map(([subject, grade]) => (
+              <View key={subject} style={styles.analysisRow}>
+                <AppText language={language} style={styles.analysisSubject}>
+                  {subject}
+                </AppText>
+                <AppText language={language} style={styles.analysisGrade}>
+                  {grade}/20
+                </AppText>
+              </View>
+            ))}
+          </View>
         ) : null}
       </Card>
 
@@ -374,14 +343,26 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
   },
-  reportPreview: {
-    width: 120,
-    height: 120,
-    borderWidth: 1,
-    borderRadius: 14,
-  },
   buttonGroup: {
     gap: 8,
+  },
+  analysis: {
+    gap: 9,
+    paddingTop: 8,
+  },
+  analysisRow: {
+    minHeight: 34,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#Dfe5e9",
+  },
+  analysisSubject: {
+    flex: 1,
+  },
+  analysisGrade: {
+    fontWeight: "700",
   },
   preferenceTitle: {
     fontSize: 14,

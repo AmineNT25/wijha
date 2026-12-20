@@ -29,7 +29,7 @@ export interface DashboardData {
   user: {
     id: string;
     firstName: string;
-    age: number;
+    age: number | null;
   };
   profileCompletion: number;
   average: number;
@@ -37,4 +37,11 @@ export interface DashboardData {
   interests: Interest[];
   subjects: Subject[];
   careers: Career[];
+}
+
+export interface SchoolReportAnalysis {
+  jobId: string;
+  status: "review_required";
+  notes: Record<string, number>;
+  validated: false;
 }

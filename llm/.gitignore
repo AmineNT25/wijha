@@ -1,0 +1,6 @@
+venv/
+.env
+__pycache__/
+.pytest_cache/
+*.pyc
+exemple_bulletin_scolaire.pdf

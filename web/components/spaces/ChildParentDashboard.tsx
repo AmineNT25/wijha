@@ -40,79 +40,64 @@ export function ChildParentDashboard({
   onNavigate,
 }: ChildParentDashboardProps) {
   const t = spaceCopy[language];
+  const topCareer = data.careers[0];
 
   return (
     <>
-      <section className="hero">
+      <section className="dashboard-heading">
         <div>
           <p className="overline">
             {localized(
               language,
-              "Mon espace personnel",
-              "My personal space",
-              "مساحتي الشخصية",
+              "Ton espace",
+              "Your space",
+              "مساحتك",
             )}
           </p>
-          <h1>
-            {t.greeting}, {data.user.firstName}.
-          </h1>
+          <h1>{t.greeting}, {data.user.firstName}</h1>
           <p className="hero-copy">{t.subtitle}</p>
-          <div className="hero-actions">
-            <button
-              className="primary-button"
-              onClick={() => onNavigate("careers")}
-              type="button"
-            >
-              {t.explore}
-            </button>
-            <button
-              className="secondary-button"
-              onClick={() => onNavigate("assistant")}
-              type="button"
-            >
-              {t.ask}
-            </button>
-          </div>
         </div>
-        <div className="profile-progress">
-          <div className="progress-value">
-            <strong>{data.profileCompletion}%</strong>
-            <span>{t.progress}</span>
-          </div>
-          <div className="progress-bar">
-            <span style={{ width: `${data.profileCompletion}%` }} />
-          </div>
-          <p>
-            {localized(
-              language,
-              "Encore 2 étapes pour enrichir tes recommandations.",
-              "Two more steps to improve your recommendations.",
-              "خطوتان إضافيتان لتحسين اقتراحاتك.",
-            )}
-          </p>
+        <div className="dashboard-actions">
+          <button
+            className="secondary-button"
+            onClick={() => onNavigate("school")}
+            type="button"
+          >
+            {t.addReport}
+          </button>
+          <button
+            className="primary-button"
+            onClick={() => onNavigate("careers")}
+            type="button"
+          >
+            {t.explore}
+          </button>
         </div>
       </section>
 
-      <section className="stats-grid" aria-label="Aperçu du profil">
+      <section
+        className="stats-grid"
+        aria-label={localized(language, "Indicateurs clés", "Key indicators", "المؤشرات الرئيسية")}
+      >
         <StatCard
-          label={t.progress}
-          value={`${data.profileCompletion}%`}
-          note={localized(
-            language,
-            "+8% ce mois-ci",
-            "+8% this month",
-            "+8% هذا الشهر",
-          )}
-        />
-        <StatCard
-          label={t.subjects}
-          value={`${data.subjects.length}`}
-          note={localized(language, "2 points forts", "2 strengths", "نقطتا قوة")}
+          label={localized(language, "Moyenne générale", "Overall average", "المعدل العام")}
+          value={`${data.average}/20`}
+          note={localized(language, "Résultats enregistrés", "Recorded results", "النتائج المسجلة")}
         />
         <StatCard
           label={t.discoveries}
           value={`${data.discoveredCareers}`}
-          note={localized(language, "3 favoris", "3 favourites", "3 مفضلة")}
+          note={localized(language, "Métiers explorés", "Careers explored", "المهن المستكشفة")}
+        />
+        <StatCard
+          label={localized(language, "Meilleure compatibilité", "Best match", "أفضل توافق")}
+          value={topCareer ? `${topCareer.match}%` : "—"}
+          note={topCareer?.title ?? localized(language, "À découvrir", "To explore", "للاستكشاف")}
+        />
+        <StatCard
+          label={t.progress}
+          value={`${data.profileCompletion}%`}
+          note={localized(language, "Profil complété", "Profile complete", "اكتمال الملف")}
         />
       </section>
 
@@ -133,7 +118,7 @@ export function ChildParentDashboard({
             </div>
           </div>
           <div className="interest-list">
-            {data.interests.map((interest, index) => (
+            {data.interests.length ? data.interests.map((interest, index) => (
               <div className="interest-row" key={interest.name}>
                 <span className="interest-rank">0{index + 1}</span>
                 <div>
@@ -148,7 +133,11 @@ export function ChildParentDashboard({
                 </div>
                 <small>{interest.score}%</small>
               </div>
-            ))}
+            )) : (
+              <p className="empty-state">
+                {localized(language, "Tes intérêts apparaîtront ici.", "Your interests will appear here.", "ستظهر اهتماماتك هنا.")}
+              </p>
+            )}
           </div>
           <button
             className="text-button"
@@ -190,19 +179,19 @@ export function ChildParentDashboard({
             <strong className="average">{data.average}/20</strong>
           </div>
           <div className="subject-list">
-            {data.subjects.slice(0, 4).map((subject) => (
+            {data.subjects.length ? data.subjects.slice(0, 6).map((subject) => (
               <div className="subject-row" key={subject.name}>
                 <span>{subjectLabel(subject.name, language)}</span>
                 <div className="subject-track">
                   <span style={{ width: `${subject.score * 5}%` }} />
                 </div>
                 <strong>{subject.score}</strong>
-                <small className={subject.trend >= 0 ? "positive" : "negative"}>
-                  {subject.trend >= 0 ? "+" : ""}
-                  {subject.trend}
-                </small>
               </div>
-            ))}
+            )) : (
+              <p className="empty-state">
+                {localized(language, "Ajoute un bulletin pour voir tes résultats.", "Upload a report to see your results.", "أضف بيان النقط لعرض نتائجك.")}
+              </p>
+            )}
           </div>
         </section>
       </div>
@@ -230,14 +219,18 @@ export function ChildParentDashboard({
           </button>
         </div>
         <div className="career-grid">
-          {data.careers.slice(0, 3).map((career) => (
+          {data.careers.length ? data.careers.slice(0, 3).map((career) => (
             <CareerCard
               career={career}
               key={career.id}
               language={language}
               onSelect={() => onNavigate("careers")}
             />
-          ))}
+          )) : (
+            <p className="empty-state">
+              {localized(language, "Explore des métiers pour découvrir tes pistes.", "Explore careers to find your options.", "استكشف المهن للتعرف على مساراتك.")}
+            </p>
+          )}
         </div>
       </section>
     </>
