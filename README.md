@@ -1,14 +1,45 @@
 # WIJHA — AI Career Guide
 
-WIJHA is a multilingual (French, English, Arabic) career-guidance platform
-with a responsive Next.js web application, an Expo mobile application, an
-authenticated FastAPI backend, and a separate local-model AI service.
+<p align="center">
+  <img src="web/public/wijha-logo.jpg" alt="WIJHA Logo" width="170" />
+</p>
+
+<h3 align="center">Discover Your Potential. Shape Your Future.</h3>
+
+WIJHA is a multilingual career-guidance platform for young people, with
+responsive web and mobile applications, an authenticated backend, and a
+separate AI service. It supports French, English, and Arabic (RTL), plus light
+and dark themes.
+
+> AI guides, supports, and inspires — but never decides for the child.
+
+## Objectives
+
+- Discover individual interests and potential.
+- Identify strengths and areas for improvement.
+- Explore educational paths and career opportunities.
+- Provide personalized AI-powered guidance.
+- Support academic progress and responsible parental involvement.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    WEB["Next.js web app"] --> API["FastAPI backend"]
+    MOBILE["Expo mobile app"] --> API
+    API --> DB["PostgreSQL"]
+    API --> AI["Local-model AI service"]
+```
+
+The backend centralizes API access and authentication. The AI service runs
+separately and is called by the backend; clients should not call it directly.
 
 ## Repository layout
 
-- `web/` — Next.js 16 App Router website and dashboard.
+- `web/` — Next.js App Router website and dashboard.
 - `mobile/` — React Native application built with Expo Router and TypeScript.
-- `backend/` — authenticated FastAPI service, PostgreSQL models, and routes.
+- `backend/` — FastAPI service, PostgreSQL models, and frontend compatibility
+  routes.
 - `llm/` — AI service, career knowledge base, and Ollama integration.
 
 ## Local development
@@ -69,16 +100,13 @@ npm ci
 npm start
 ```
 
-Arabic uses RTL layout. Language and light/dark theme choices persist between
-visits.
-
 ## Validation
 
 - Web lint/build: `cd web; npm run lint; npm run build`
 - Mobile type-check: `cd mobile; npm run typecheck`
 - AI service tests: `cd llm; pytest`
 
-## Deployment
+## Deployment and privacy
 
 Configure Vercel's web project root as `web/`. The mobile web export is a
 separate deployment rooted at `mobile/`; set its
@@ -87,7 +115,12 @@ service on reachable private infrastructure and configure `LLM_API_BASE_URL`
 accordingly. No database URL, Ollama endpoint, or AI credentials belong in
 public frontend environment variables.
 
-The included backend does not yet implement every feature shown in the
-redesign, including a complete report-review flow, user-facing auth screens,
-and server-backed goals or notification delivery. See [backend/README.md](./backend/README.md)
-and [mobile/README.md](./mobile/README.md) for current integration boundaries.
+Production deployment must enforce authentication, authorization, age-
+appropriate consent, and parent-child permissions on the backend, not through
+frontend role selection alone. The report endpoint currently returns extracted
+grades for review but does not validate or save them. User-facing auth screens,
+server-backed goals, and notification delivery are also not implemented yet.
+See [backend/README.md](./backend/README.md) and
+[mobile/README.md](./mobile/README.md) for integration details.
+
+<h3 align="center">WIJHA — Your Potential. Your Path. Your Future.</h3>
