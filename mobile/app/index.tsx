@@ -9,16 +9,13 @@ import { usePreferences } from "@/src/state/preferences";
 export default function IndexRoute() {
   const language = usePreferences((state) => state.language);
   const hasHydrated = usePreferences((state) => state.hasHydrated);
-  const onboardingComplete = usePreferences(
-    (state) => state.onboardingComplete,
-  );
   const palette = usePalette();
 
   useEffect(() => {
     if (hasHydrated) {
-      router.replace(onboardingComplete ? "/home" : "/onboarding");
+      router.replace("/home");
     }
-  }, [hasHydrated, onboardingComplete]);
+  }, [hasHydrated]);
 
   return (
     <View style={[styles.loading, { backgroundColor: palette.background }]}>

@@ -9,18 +9,18 @@ import { themes } from "@/src/theme";
 type TabIconName =
   | "home"
   | "compass"
-  | "activity"
+  | "check-circle"
   | "message-circle"
   | "user";
 
 const tabs: {
   name: string;
-  key: "home" | "explore" | "activities" | "assistant" | "profile";
+  key: "home" | "explore" | "goals" | "assistant" | "profile";
   icon: TabIconName;
 }[] = [
   { name: "home", key: "home", icon: "home" },
   { name: "explore", key: "explore", icon: "compass" },
-  { name: "activities", key: "activities", icon: "activity" },
+  { name: "goals", key: "goals", icon: "check-circle" },
   { name: "assistant", key: "assistant", icon: "message-circle" },
   { name: "profile", key: "profile", icon: "user" },
 ];
@@ -60,6 +60,7 @@ export default function TabLayout() {
           }}
         />
       ))}
+      <Tabs.Screen name="activities" options={{ href: null }} />
     </Tabs>
   );
 }

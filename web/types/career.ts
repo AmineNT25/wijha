@@ -1,6 +1,11 @@
 export type Language = "fr" | "en" | "ar";
 export type UserRole = "child" | "parent";
-export type SpacePage = "dashboard" | "school" | "careers" | "assistant" | "reports";
+export type SpacePage =
+  | "dashboard"
+  | "careers"
+  | "bulletins"
+  | "goals"
+  | "assistant";
 
 export interface Career {
   id: string;

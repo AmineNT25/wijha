@@ -1,4 +1,5 @@
 import type { PropsWithChildren, ReactNode } from "react";
+import { Feather } from "@expo/vector-icons";
 import {
   Pressable,
   ScrollView,
@@ -13,7 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { isRtl, type Language } from "@/src/i18n";
+import { isRtl, translate, type Language } from "@/src/i18n";
 import { usePreferences } from "@/src/state/preferences";
 import { themes } from "@/src/theme";
 
@@ -39,6 +40,7 @@ export function Screen({
       edges={["top"]}
       style={[styles.safeArea, { backgroundColor: palette.background }]}
     >
+      <AppHeader language={language} />
       <ScrollView
         contentContainerStyle={[
           styles.screenContent,
@@ -51,6 +53,73 @@ export function Screen({
         {children}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function AppHeader({ language }: { language: Language }) {
+  const palette = usePalette();
+  const theme = usePreferences((state) => state.theme);
+  const setTheme = usePreferences((state) => state.setTheme);
+  const setLanguage = usePreferences((state) => state.setLanguage);
+  const languages: Language[] = ["en", "fr", "ar"];
+
+  return (
+    <View
+      style={[
+        styles.appHeader,
+        { borderBottomColor: palette.border },
+        isRtl(language) && styles.rowRtl,
+      ]}
+    >
+      <AppText language={language} style={styles.brand}>
+        WIJHA
+      </AppText>
+      <View style={styles.headerActions}>
+        <View
+          accessibilityLabel={translate(language, "language")}
+          style={styles.languageChoices}
+        >
+          {languages.map((option) => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: language === option }}
+              key={option}
+              onPress={() => setLanguage(option)}
+              style={[
+                styles.languageChoice,
+                language === option && { backgroundColor: palette.accent },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.languageLabel,
+                  { color: language === option ? palette.accentText : palette.text },
+                ]}
+              >
+                {option.toUpperCase()}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Pressable
+          accessibilityLabel={
+            theme === "dark" ? translate(language, "light") : translate(language, "dark")
+          }
+          accessibilityRole="button"
+          onPress={() => setTheme(theme === "dark" ? "light" : "dark")}
+          style={[
+            styles.themeButton,
+            { backgroundColor: palette.surface, borderColor: palette.border },
+          ]}
+        >
+          <Feather
+            color={palette.text}
+            name={theme === "dark" ? "sun" : "moon"}
+            size={17}
+          />
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
@@ -195,6 +264,51 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 36,
     gap: 18,
+  },
+  appHeader: {
+    minHeight: 55,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    paddingHorizontal: 20,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  brand: {
+    fontSize: 15,
+    fontWeight: "900",
+    letterSpacing: 0.8,
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  languageChoices: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    padding: 3,
+    borderRadius: 9,
+  },
+  languageChoice: {
+    minWidth: 29,
+    minHeight: 29,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 7,
+  },
+  languageLabel: {
+    fontSize: 9,
+    fontWeight: "800",
+  },
+  themeButton: {
+    width: 35,
+    height: 35,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 9,
   },
   rtlContent: {
     alignItems: "stretch",

@@ -182,7 +182,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
   en: {
     dir: "ltr",
     nav: {
-      brandSubtitle: "AI Career Guide",
+      brandSubtitle: "Your path, our guide",
       links: {
         mission: "Mission",
         spaces: "Spaces",
@@ -191,22 +191,22 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
         ai: "Modular AI",
         security: "Security",
       },
-      ctaPrimary: "Start Exploring",
+      ctaPrimary: "Dashboard",
     },
     hero: {
-      eyebrow: "PROJECT PRESENTATION",
-      titleLine1: "AI Career",
-      titleHighlight: "Guide",
+      eyebrow: "WIJHA",
+      titleLine1: "Your path,",
+      titleHighlight: "our guide",
       subtitle:
-        "An intelligent school and career guidance companion, from childhood to employment",
+        "From school to your first job, WIJHA uses your grades and interests to suggest study paths and careers that may fit you.",
       pills: [
         "From age 6",
         "French · Arabic · English",
         "Morocco first",
         "Web · Android · iPhone",
       ],
-      ctaExplore: "Explore the Journey",
-      ctaSpaces: "Child & Parent Spaces",
+      ctaExplore: "View dashboard",
+      ctaSpaces: "Explore careers",
       logoAlt: "WIJHA — Ton parcours, notre guide",
     },
     corePrinciple: {
@@ -567,7 +567,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
   fr: {
     dir: "ltr",
     nav: {
-      brandSubtitle: "AI Career Guide",
+      brandSubtitle: "Ton parcours, notre guide",
       links: {
         mission: "Mission",
         spaces: "Espaces",
@@ -576,22 +576,22 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
         ai: "IA Modulaire",
         security: "Sécurité",
       },
-      ctaPrimary: "Découvrir le parcours",
+      ctaPrimary: "Tableau de bord",
     },
     hero: {
-      eyebrow: "PRÉSENTATION DU PROJET",
-      titleLine1: "AI Career",
-      titleHighlight: "Guide",
+      eyebrow: "WIJHA",
+      titleLine1: "Ton parcours,",
+      titleHighlight: "notre guide",
       subtitle:
-        "Un compagnon intelligent d'orientation scolaire et professionnelle, de l'enfance jusqu'à l'emploi",
+        "De l’école au premier emploi, WIJHA analyse tes notes et tes intérêts pour te proposer les filières et les métiers qui te correspondent.",
       pills: [
         "Dès l'âge de 6 ans",
         "Français · Arabe · Anglais",
         "Maroc d'abord",
         "Web · Android · iPhone",
       ],
-      ctaExplore: "Explorer le parcours",
-      ctaSpaces: "Espace Enfant & Parent",
+      ctaExplore: "Voir le tableau de bord",
+      ctaSpaces: "Explorer les carrières",
       logoAlt: "WIJHA — Ton parcours, notre guide",
     },
     corePrinciple: {
@@ -965,22 +965,22 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
         ai: "الذكاء الاصطناعي",
         security: "الأمان",
       },
-      ctaPrimary: "استكشف المسار",
+      ctaPrimary: "لوحة التحكم",
     },
     hero: {
-      eyebrow: "عرض المشروع",
-      titleLine1: "وجهة للتوجيه",
-      titleHighlight: "المهني الذكي",
+      eyebrow: "وجهة",
+      titleLine1: "مسارك،",
+      titleHighlight: "دليلنا",
       subtitle:
-        "رفيق ذكي للتوجيه الدراسي والمهني، من الطفولة المبكرة حتى الاندماج في سوق العمل",
+        "من المدرسة إلى أول وظيفة، تحلل WIJHA نتائجك واهتماماتك لتقترح عليك مسارات دراسية ومهنية تناسبك.",
       pills: [
         "ابتداءً من 6 سنوات",
         "الفرنسية · العربية · الإنجليزية",
         "المغرب أولاً",
         "الويب · أندرويد · آيفون",
       ],
-      ctaExplore: "استكشف رحلة التوجيه",
-      ctaSpaces: "فضاء الطفل والوالدين",
+      ctaExplore: "عرض لوحة التحكم",
+      ctaSpaces: "استكشف المهن",
       logoAlt: "وجهة — مسارك، دليلنا",
     },
     corePrinciple: {

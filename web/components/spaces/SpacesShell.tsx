@@ -2,7 +2,6 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { localized, spaceNavigation } from "@/data/spacesCopy";
 import type { Language, SpacePage, UserRole } from "@/types/career";
 
@@ -12,7 +11,6 @@ interface SpacesShellProps {
   language: Language;
   onChangeLanguage: (lang: Language) => void;
   role: UserRole;
-  onToggleRole: () => void;
   darkMode: boolean;
   onToggleDarkMode: (checked: boolean) => void;
   userFirstName: string;
@@ -25,7 +23,6 @@ export function SpacesShell({
   language,
   onChangeLanguage,
   role,
-  onToggleRole,
   darkMode,
   onToggleDarkMode,
   userFirstName,
@@ -46,16 +43,25 @@ export function SpacesShell({
     >
       <aside className="app-sidebar">
         <Link className="logo" href="/">
-          <Image
-            alt="WIJHA — Ton parcours, notre guide"
-            src="/wijha-logo.jpg"
-            width={200}
-            height={74}
-            priority
-          />
+          <strong>WIJHA</strong>
+          <span>
+            {localized(
+              language,
+              "Ton parcours, notre guide",
+              "Your path, our guide",
+              "مسارك، دليلنا",
+            )}
+          </span>
         </Link>
 
-        <nav aria-label="Navigation principale">
+        <nav
+          aria-label={localized(
+            language,
+            "Navigation principale",
+            "Main navigation",
+            "التنقل الرئيسي",
+          )}
+        >
           {spaceNavigation.map((item, index) => (
             <button
               className={page === item.id ? "active" : ""}
@@ -108,7 +114,7 @@ export function SpacesShell({
         <header className="app-header">
           <div>
             <Link className="mobile-logo" href="/">
-              W
+              WIJHA
             </Link>
             <p>{activeLabel}</p>
           </div>
@@ -124,25 +130,6 @@ export function SpacesShell({
               <option value="en">EN</option>
               <option value="ar">AR</option>
             </select>
-            <button
-              className="mode-button"
-              onClick={onToggleRole}
-              type="button"
-            >
-              {role === "child"
-                ? localized(
-                    language,
-                    "Espace parent",
-                    "Parent space",
-                    "فضاء ولي الأمر",
-                  )
-                : localized(
-                    language,
-                    "Espace enfant",
-                    "Child space",
-                    "فضاء الطفل",
-                  )}
-            </button>
             <label className="theme-switch">
               <input
                 aria-label={localized(
@@ -170,7 +157,15 @@ export function SpacesShell({
         <div className="page-content">{children}</div>
       </main>
 
-      <nav className="mobile-navigation" aria-label="Navigation mobile">
+      <nav
+        className="mobile-navigation"
+        aria-label={localized(
+          language,
+          "Navigation mobile",
+          "Mobile navigation",
+          "التنقل على الهاتف",
+        )}
+      >
         {spaceNavigation.map((item) => (
           <button
             className={page === item.id ? "active" : ""}

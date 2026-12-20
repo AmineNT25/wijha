@@ -13,7 +13,7 @@ interface Preferences {
 const LANGUAGE_KEY = "wijha-language";
 const THEME_KEY = "wijha-theme";
 const CHANGE_EVENT = "wijha-preferences-change";
-const DEFAULT_SNAPSHOT: Preferences = { language: "en", theme: "dark" };
+const DEFAULT_SNAPSHOT: Preferences = { language: "fr", theme: "light" };
 
 function getSnapshot(): string {
   try {

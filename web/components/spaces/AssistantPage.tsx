@@ -32,6 +32,26 @@ export function AssistantPage({ language }: AssistantPageProps) {
     { from: "assistant", text: welcomeMessage },
     ...thread,
   ];
+  const quickQuestions = [
+    localized(
+      language,
+      "Quelles filières après le bac scientifique ?",
+      "Which study paths follow a science-focused high school diploma?",
+      "ما المسارات الدراسية بعد البكالوريا العلمية؟",
+    ),
+    localized(
+      language,
+      "Comment améliorer ma note de français ?",
+      "How can I improve my language skills?",
+      "كيف يمكنني تحسين مستواي في اللغات؟",
+    ),
+    localized(
+      language,
+      "Quelles écoles pour devenir ingénieur ?",
+      "What schools can lead to an engineering career?",
+      "ما المدارس التي تساعدني على أن أصبح مهندساً؟",
+    ),
+  ];
 
   const sendMessage = async () => {
     const content = message.trim();
@@ -58,121 +78,80 @@ export function AssistantPage({ language }: AssistantPageProps) {
   };
 
   return (
-    <div className="assistant-layout">
-      <section className="assistant-intro">
-        <p className="overline">
-          {localized(
-            language,
-            "Conversation guidée",
-            "Guided conversation",
-            "محادثة موجهة",
-          )}
-        </p>
-        <h1>{t.assistantTitle}</h1>
-        <p>{t.assistantHint}</p>
-        <div className="prompt-list">
-          <button
-            onClick={() =>
-              setMessage(
-                localized(
-                  language,
-                  "Quels métiers utilisent les mathématiques ?",
-                  "Which careers use mathematics?",
-                  "ما المهن التي تستخدم الرياضيات؟",
-                ),
-              )
-            }
-            type="button"
-          >
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>{localized(language, "Assistant", "Assistant", "المساعد")}</h1>
+          <p>
             {localized(
               language,
-              "Métiers et mathématiques",
-              "Careers and mathematics",
-              "المهن والرياضيات",
+              "Pose tes questions sur les filières, les écoles et les métiers.",
+              "Ask questions about study paths, schools and careers.",
+              "اسأل عن المسارات الدراسية والمدارس والمهن.",
             )}
-          </button>
-          <button
-            onClick={() =>
-              setMessage(
-                localized(
-                  language,
-                  "Comment découvrir si j’aime programmer ?",
-                  "How can I discover whether I like programming?",
-                  "كيف أكتشف إن كنت أحب البرمجة؟",
-                ),
-              )
-            }
-            type="button"
-          >
-            {localized(
-              language,
-              "Découvrir la programmation",
-              "Discover programming",
-              "اكتشاف البرمجة",
-            )}
-          </button>
-          <button
-            onClick={() =>
-              setMessage(
-                localized(
-                  language,
-                  "Quelles études pour devenir architecte ?",
-                  "What should I study to become an architect?",
-                  "ما الدراسة اللازمة لأصبح مهندسة معمارية؟",
-                ),
-              )
-            }
-            type="button"
-          >
-            {localized(
-              language,
-              "Études d’architecture",
-              "Architecture studies",
-              "دراسة الهندسة المعمارية",
-            )}
-          </button>
+          </p>
         </div>
-      </section>
+      </div>
 
-      <section className="chat-panel">
-        <div className="chat-status">
-          <span />
-          {localized(language, "Guide disponible", "Guide available", "المرشد متاح")}
-          <small>
-            {localized(
-              language,
-              "Les réponses restent des conseils",
-              "Answers are guidance only",
-              "الإجابات إرشادية فقط",
-            )}
-          </small>
-        </div>
-        <div className="messages" aria-live="polite">
-          {conversation.map((item, index) => (
-            <p className={item.from} key={`${item.from}-${index}`}>
-              {item.text}
-            </p>
-          ))}
-          {error ? <p className="assistant message-error">{error}</p> : null}
-        </div>
-        <div className="message-form">
-          <input
-            onChange={(event) => setMessage(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") void sendMessage();
-            }}
-            placeholder={t.message}
-            value={message}
-          />
-          <button
-            disabled={isSending}
-            onClick={() => void sendMessage()}
-            type="button"
-          >
-            {isSending ? "…" : t.send}
-          </button>
-        </div>
-      </section>
-    </div>
+      <div className="assistant-layout">
+        <section className="chat-panel">
+          <div className="chat-status">
+            <span />
+            {localized(language, "Conversation", "Conversation", "المحادثة")}
+            <small>
+              {localized(
+                language,
+                "Les réponses sont des pistes",
+                "Guidance, not final decisions",
+                "إجابات إرشادية وليست قرارات نهائية",
+              )}
+            </small>
+          </div>
+          <div className="messages" aria-live="polite">
+            {conversation.map((item, index) => (
+              <p className={item.from} key={`${item.from}-${index}`}>
+                {item.text}
+              </p>
+            ))}
+            {error ? <p className="assistant message-error">{error}</p> : null}
+          </div>
+          <div className="message-form">
+            <input
+              aria-label={t.message}
+              onChange={(event) => setMessage(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void sendMessage();
+              }}
+              placeholder={t.message}
+              value={message}
+            />
+            <button
+              disabled={isSending}
+              onClick={() => void sendMessage()}
+              type="button"
+            >
+              {isSending ? "…" : t.send}
+            </button>
+          </div>
+        </section>
+        <section className="panel faq-panel">
+          <div className="design-panel-heading">
+            <h2>{localized(language, "Questions fréquentes", "Frequently asked", "أسئلة شائعة")}</h2>
+            <p>{localized(language, "Touche une question pour la préparer", "Select a question to get started", "اختر سؤالاً للبدء")}</p>
+          </div>
+          <div className="faq-list">
+            {quickQuestions.map((question) => (
+              <button
+                key={question}
+                onClick={() => setMessage(question)}
+                type="button"
+              >
+                {question}
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

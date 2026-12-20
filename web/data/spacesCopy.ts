@@ -1,11 +1,11 @@
 import type { Career, Language, SpacePage } from "@/types/career";
 
 export const spaceNavigation: { id: SpacePage; label: Record<Language, string> }[] = [
-  { id: "dashboard", label: { fr: "Accueil", en: "Home", ar: "الرئيسية" } },
-  { id: "school", label: { fr: "Parcours", en: "School", ar: "الدراسة" } },
-  { id: "careers", label: { fr: "Métiers", en: "Careers", ar: "المهن" } },
+  { id: "dashboard", label: { fr: "Tableau de bord", en: "Dashboard", ar: "لوحة التحكم" } },
+  { id: "careers", label: { fr: "Carrières", en: "Careers", ar: "المهن" } },
+  { id: "bulletins", label: { fr: "Bulletins", en: "School reports", ar: "كشوف النقط" } },
+  { id: "goals", label: { fr: "Objectifs", en: "Goals", ar: "الأهداف" } },
   { id: "assistant", label: { fr: "Assistant", en: "Assistant", ar: "المساعد" } },
-  { id: "reports", label: { fr: "Rapports", en: "Reports", ar: "التقارير" } },
 ];
 
 export const spaceCopy = {

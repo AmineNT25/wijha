@@ -15,22 +15,22 @@ export function CareerCard({ career, language, onSelect }: CareerCardProps) {
 
   return (
     <article className="career-card">
-      <div className="career-image" style={{ background: career.color }}>
-        <span>{career.initials}</span>
-        <small>{translatedCareer.category}</small>
-      </div>
       <div className="career-body">
-        <div className="match-row">
+        <div className="career-card-heading">
+          <span>{translatedCareer.category}</span>
           <span>
             {career.match}% {localized(language, "compatible", "match", "توافق")}
           </span>
-          <small>
-            {career.studyYears}{" "}
-            {localized(language, "ans d’études", "years of study", "سنوات دراسة")}
-          </small>
         </div>
         <h3>{translatedCareer.title}</h3>
         <p>{translatedCareer.description}</p>
+        <div className="career-match-track">
+          <span style={{ width: `${career.match}%` }} />
+        </div>
+        <small className="career-study">
+          {career.studyYears}{" "}
+          {localized(language, "ans d’études indicatifs", "indicative study years", "سنوات دراسة تقريبية")}
+        </small>
         <button onClick={() => onSelect(career)} type="button">
           {localized(
             language,

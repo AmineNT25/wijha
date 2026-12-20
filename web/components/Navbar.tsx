@@ -42,7 +42,7 @@ export function Navbar({
           : "border-slate-900/10 bg-white/90"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3.5 sm:gap-4 sm:px-8">
         <a href="#top" className="flex items-center gap-3 group">
           <div className="overflow-hidden rounded-lg bg-[#C8E028] px-1.5 py-0.5 shadow-sm transition-transform group-hover:scale-105">
             <Image
@@ -63,7 +63,7 @@ export function Navbar({
           </span>
         </a>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <div
             aria-label={
               language === "ar"
@@ -92,7 +92,14 @@ export function Navbar({
                       : "text-slate-600 hover:text-[#142957]"
                 }`}
               >
-                {opt.label}
+                {opt.code === "ar" ? (
+                  <>
+                    <span className="hidden sm:inline">{opt.label}</span>
+                    <span className="sm:hidden">AR</span>
+                  </>
+                ) : (
+                  opt.label
+                )}
               </button>
             ))}
           </div>
@@ -131,7 +138,7 @@ export function Navbar({
 
           <Link
             href="/spaces"
-            className="inline-flex rounded-full bg-[#C8E028] px-4 py-2 text-xs font-bold text-[#0E1E4A] shadow-md transition-transform hover:scale-105 hover:bg-[#d6ec3b]"
+            className="hidden shrink-0 whitespace-nowrap rounded-full bg-[#C8E028] px-4 py-2 text-xs font-bold text-[#0E1E4A] shadow-md transition-transform hover:scale-105 hover:bg-[#d6ec3b] sm:inline-flex"
           >
             {content.nav.ctaPrimary}
           </Link>

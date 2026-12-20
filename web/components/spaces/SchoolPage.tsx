@@ -53,8 +53,17 @@ export function SchoolPage({ data, language }: SchoolPageProps) {
               "التحليل الدراسي",
             )}
           </p>
-          <h1>{t.schoolTitle}</h1>
-          <p>{t.schoolHint}</p>
+          <h1>
+            {localized(language, "Bulletins", "School reports", "كشوف النقط")}
+          </h1>
+          <p>
+            {localized(
+              language,
+              "Importe un bulletin et vérifie les notes extraites avant de les utiliser.",
+              "Upload a report and review extracted grades before using them.",
+              "ارفع كشف النقط وراجع النقط المستخرجة قبل استخدامها.",
+            )}
+          </p>
         </div>
         <button
           className="primary-button"

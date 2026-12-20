@@ -11,7 +11,7 @@ import { ChildParentDashboard } from "./ChildParentDashboard";
 import { SchoolPage } from "./SchoolPage";
 import { CareersPage } from "./CareersPage";
 import { AssistantPage } from "./AssistantPage";
-import { ReportsPage } from "./ReportsPage";
+import { GoalsPage } from "./GoalsPage";
 
 export function WijhaSpacesApp() {
   const searchParams = useSearchParams();
@@ -20,15 +20,15 @@ export function WijhaSpacesApp() {
     searchParams.get("role") === "parent" ? "parent" : "child";
   const initialPageParam = searchParams.get("page");
   const initialPage: SpacePage =
-    initialPageParam === "school" ||
+    initialPageParam === "bulletins" ||
     initialPageParam === "careers" ||
     initialPageParam === "assistant" ||
-    initialPageParam === "reports"
+    initialPageParam === "goals"
       ? initialPageParam
       : "dashboard";
 
   const [page, setPage] = useState<SpacePage>(initialPage);
-  const [role, setRole] = useState<UserRole>(initialRole);
+  const [role] = useState<UserRole>(initialRole);
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState("");
 
@@ -63,9 +63,6 @@ export function WijhaSpacesApp() {
       onChangeLanguage={setLanguage}
       onSelectPage={setPage}
       onToggleDarkMode={(isDark) => setTheme(isDark ? "dark" : "light")}
-      onToggleRole={() =>
-        setRole((value) => (value === "child" ? "parent" : "child"))
-      }
       page={page}
       role={role}
       userFirstName={data.user.firstName}
@@ -77,10 +74,10 @@ export function WijhaSpacesApp() {
           onNavigate={setPage}
         />
       )}
-      {page === "school" && <SchoolPage data={data} language={language} />}
+      {page === "bulletins" && <SchoolPage data={data} language={language} />}
       {page === "careers" && <CareersPage data={data} language={language} />}
       {page === "assistant" && <AssistantPage language={language} />}
-      {page === "reports" && <ReportsPage language={language} role={role} />}
+      {page === "goals" && <GoalsPage language={language} />}
     </SpacesShell>
   );
 }

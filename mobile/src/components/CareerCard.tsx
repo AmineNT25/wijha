@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import type { Career } from "@/src/api/contracts";
 import { careerCopy } from "@/src/data/careerCopy";
@@ -8,9 +8,11 @@ import { AppText, Card, makeProgressStyle, usePalette } from "@/src/components/U
 export function CareerCard({
   career,
   language,
+  onSelect,
 }: {
   career: Career;
   language: Language;
+  onSelect?: (career: Career) => void;
 }) {
   const palette = usePalette();
   const copy = careerCopy(career, language);
@@ -37,6 +39,17 @@ export function CareerCard({
       <AppText language={language} style={[styles.study, { color: palette.muted }]}>
         {career.studyYears} {translate(language, "studyYears")}
       </AppText>
+      {onSelect ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onSelect(career)}
+          style={styles.detailsButton}
+        >
+          <AppText language={language} style={[styles.detailsText, { color: palette.text }]}>
+            {translate(language, "viewCareer")}
+          </AppText>
+        </Pressable>
+      ) : null}
     </Card>
   );
 }
@@ -74,5 +87,13 @@ const styles = StyleSheet.create({
   },
   study: {
     fontSize: 12,
+  },
+  detailsButton: {
+    minHeight: 36,
+    justifyContent: "center",
+  },
+  detailsText: {
+    fontSize: 13,
+    fontWeight: "700",
   },
 });

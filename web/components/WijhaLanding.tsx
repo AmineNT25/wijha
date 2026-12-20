@@ -30,7 +30,7 @@ export function WijhaLanding() {
         theme={theme}
       />
       <main className="flex-1">
-        <HeroAndProblem content={content} theme={theme} />
+        <HeroAndProblem content={content} language={language} theme={theme} />
       </main>
     </div>
   );
