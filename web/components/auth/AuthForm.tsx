@@ -9,6 +9,13 @@ import { useWijhaPreferences } from "@/state/preferences";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 
+function getAuthRedirectUrl(path: string) {
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || window.location.origin
+  ).replace(/\/+$/, "");
+  return `${siteUrl}${path}`;
+}
+
 const copy = {
   fr: {
     signIn: "Se connecter", signUp: "Créer un compte", forgot: "Mot de passe oublié",
@@ -75,7 +82,9 @@ export function AuthForm({ mode, language: providedLanguage }: { mode: Mode; lan
 
       if (mode === "forgot") {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+          redirectTo: getAuthRedirectUrl(
+            "/auth/callback?next=/reset-password",
+          ),
         });
         if (authError) throw authError;
         setMessage(t.verify);
@@ -111,7 +120,9 @@ export function AuthForm({ mode, language: providedLanguage }: { mode: Mode; lan
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/spaces`,
+          emailRedirectTo: getAuthRedirectUrl(
+            "/auth/callback?next=/spaces",
+          ),
           data: {
             full_name: String(form.get("name") ?? "").trim(),
             role,

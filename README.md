@@ -21,9 +21,18 @@ variables in `web/.env.local` and `mobile/.env`:
 ```text
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
+
+For the Vercel production environment, set `NEXT_PUBLIC_SITE_URL` to
+`https://wijha-frontend-five.vercel.app`. In Supabase Auth URL Configuration,
+set the Site URL to that production URL and add
+`https://wijha-frontend-five.vercel.app/**` and `http://localhost:3000/**` to
+the allowed redirect URLs. Auth email templates should link through
+`{{ .ConfirmationURL }}` so Supabase validates each one-time token before
+redirecting to the app.
 
 Configure the backend separately in `backend/.env`:
 
