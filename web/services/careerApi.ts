@@ -4,12 +4,17 @@ import type {
   Language,
   SchoolReportAnalysis,
 } from "@/types/career";
+import { createClient as createSupabaseClient } from "@/lib/supabase/client";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const token =
-    typeof window !== "undefined" ? sessionStorage.getItem("access_token") : null;
+  let token: string | null = null;
+  if (typeof window !== "undefined") {
+    const supabase = createSupabaseClient();
+    const { data } = await supabase.auth.getSession();
+    token = data.session?.access_token ?? null;
+  }
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {

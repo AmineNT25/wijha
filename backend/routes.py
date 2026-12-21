@@ -16,7 +16,7 @@ from schemas import (
     LinkChildRequest,
     ParentChildLinkOut,
 )
-from service import hash_password, verify_password, create_access_token, get_current_user
+from service import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentification & Profils"])
 
@@ -83,48 +83,18 @@ def _compute_average_payload(
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(user_data: UserCreate, db: Session = Depends(get_db)):
-    existing_user = db.query(User).filter(User.email == user_data.email).first()
-    if existing_user:
-        raise HTTPException(status_code=400, detail="Cette adresse e-mail est déjà utilisée.")
-
-    # Vérification de l'autorisation parentale pour un mineur
-    if user_data.role == UserRole.CHILD and (user_data.age is not None and user_data.age < 18):
-        if not user_data.parental_consent:
-            raise HTTPException(
-                status_code=403,
-                detail="L'autorisation parentale est obligatoire pour un utilisateur mineur."
-            )
-
-    new_user = User(
-        email=user_data.email,
-        hashed_password=hash_password(user_data.password),
-        role=user_data.role,
-        parental_consent=user_data.parental_consent,
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail="Registration is managed by Supabase Auth.",
     )
-    db.add(new_user)
-    db.flush()
-
-    new_profile = Profile(
-        user_id=new_user.id,
-        full_name=user_data.full_name,
-        age=user_data.age,
-        school_level=user_data.school_level,
-        preferred_language=user_data.preferred_language,
-    )
-    db.add(new_profile)
-    db.commit()
-    db.refresh(new_user)
-    return new_user
 
 
 @router.post("/login", response_model=Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == form_data.username).first()
-    if not user or not verify_password(form_data.password, user.hashed_password):
-        raise HTTPException(status_code=401, detail="E-mail ou mot de passe incorrect.")
-
-    token = create_access_token(data={"sub": str(user.id), "role": user.role.value})
-    return {"access_token": token, "token_type": "bearer"}
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail="Login is managed by Supabase Auth.",
+    )
 
 
 @router.get("/me", response_model=UserOut)
@@ -296,6 +266,7 @@ def get_child_results(
         .filter(
             ParentChildLink.parent_id == current_user.id,
             ParentChildLink.child_id == child_id,
+            ParentChildLink.is_approved.is_(True),
         )
         .first()
     )
@@ -320,6 +291,7 @@ def get_child_results_average(
         .filter(
             ParentChildLink.parent_id == current_user.id,
             ParentChildLink.child_id == child_id,
+            ParentChildLink.is_approved.is_(True),
         )
         .first()
     )
@@ -351,6 +323,7 @@ def validate_school_result(
         .filter(
             ParentChildLink.parent_id == current_user.id,
             ParentChildLink.child_id == result.user_id,
+            ParentChildLink.is_approved.is_(True),
         )
         .first()
     )

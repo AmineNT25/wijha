@@ -52,7 +52,9 @@ submissions; configure app-store accounts and review before submitting.
 The repository includes an authenticated backend and a separate Ollama-based
 AI service. Configure `EXPO_PUBLIC_API_BASE_URL` with the backend origin and
 configure the backend's private `LLM_API_BASE_URL` with the LLM service URL.
-Login/registration screens, report review/confirmation, server-backed goals,
-and remote push notification delivery are not yet implemented. Parent/child
+Supabase sign-in/sign-up, password recovery, and sign-out are implemented.
+Configure both public Supabase variables above. Report review/confirmation,
+server-backed goals, and remote push notification delivery remain separate
+features. Parent/child
 authorization must remain enforced by the backend, not inferred from a local
 role choice. See the root README and `backend/README.md`.

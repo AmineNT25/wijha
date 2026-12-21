@@ -36,3 +36,25 @@ not stored or validated by the upload endpoint.
 
 The backend currently uses the LLM service's local Ollama model; it does not
 use or require a hosted AI API key.
+
+## Supabase Auth and PostgreSQL
+
+Set `SUPABASE_URL` and `DATABASE_URL` in `backend/.env`. The database should be
+the Supabase PostgreSQL connection string. The backend verifies Supabase access
+tokens at protected endpoints and creates an integer-keyed local user/profile
+on first use. The `supabase_user_map` table is created by SQLAlchemy's
+`create_all` for a fresh database. Existing databases need this minimal table:
+
+```sql
+CREATE TABLE IF NOT EXISTS supabase_user_map (
+  supabase_user_id varchar(36) PRIMARY KEY,
+  user_id integer NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS ix_supabase_user_map_user_id
+  ON supabase_user_map(user_id);
+```
+
+Do not configure a Supabase service-role key in this service unless a separate,
+server-only provisioning operation explicitly requires it. Public clients use
+the publishable key only. For projects still issuing HS256 tokens, set
+`SUPABASE_JWT_SECRET` privately on the backend.

@@ -1,51 +1,133 @@
 import os
-from datetime import datetime, timedelta, timezone
+
 import jwt
-from passlib.context import CryptContext
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
+from jwt import PyJWKClient
 from sqlalchemy.orm import Session
+
 from database import get_db
-from models import User
-
-SECRET_KEY = os.getenv("SECRET_KEY", "secret_dev_key")
-ALGORITHM = os.getenv("ALGORITHM", "HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 60))
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+from models import Profile, SupabaseUserMap, User, UserRole
 
 
-def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/session")
+_jwks_clients: dict[str, PyJWKClient] = {}
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+def _verify_supabase_token(token: str) -> dict:
+    supabase_url = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+    if not supabase_url:
+        raise HTTPException(
+            status_code=500,
+            detail="Supabase authentication is not configured on the backend.",
+        )
+
+    jwt_secret = os.getenv("SUPABASE_JWT_SECRET")
+    issuer = f"{supabase_url}/auth/v1"
+    try:
+        if jwt_secret:
+            payload = jwt.decode(
+                token,
+                jwt_secret,
+                algorithms=["HS256"],
+                audience="authenticated",
+                issuer=issuer,
+            )
+        else:
+            jwks_url = f"{issuer}/.well-known/jwks.json"
+            client = _jwks_clients.setdefault(jwks_url, PyJWKClient(jwks_url))
+            signing_key = client.get_signing_key_from_jwt(token)
+            payload = jwt.decode(
+                token,
+                signing_key.key,
+                algorithms=[signing_key.algorithm_name],
+                audience="authenticated",
+                issuer=issuer,
+            )
+        if payload.get("role") != "authenticated":
+            raise HTTPException(status_code=401, detail="Invalid Supabase token.")
+        return payload
+    except HTTPException:
+        raise
+    except (jwt.PyJWTError, TimeoutError, OSError) as error:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired Supabase access token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from error
 
 
-def create_access_token(data: dict) -> str:
-    to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-
-
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User:
     credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Identifiants invalides ou token expiré",
+        status_code=401,
+        detail="Invalid or expired Supabase access token.",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        user_id: str | None = payload.get("sub")
-        if user_id is None:
-            raise credentials_exception
-    except jwt.PyJWTError:
+    payload = _verify_supabase_token(token)
+    supabase_user_id = payload.get("sub")
+    email = payload.get("email")
+    if not supabase_user_id or not isinstance(email, str) or not email:
         raise credentials_exception
 
-    user = db.query(User).filter(User.id == int(user_id)).first()
+    mapping = (
+        db.query(SupabaseUserMap)
+        .filter(SupabaseUserMap.supabase_user_id == supabase_user_id)
+        .first()
+    )
+    user = (
+        db.query(User).filter(User.id == mapping.user_id).first()
+        if mapping
+        else None
+    )
     if user is None:
-        raise credentials_exception
+        user = db.query(User).filter(User.email == email.lower()).first()
+
+    if user is None:
+        metadata = payload.get("user_metadata") or {}
+        role_value = metadata.get("role", "child")
+        role = UserRole.PARENT if role_value == "parent" else UserRole.CHILD
+        full_name = str(metadata.get("full_name") or email.split("@")[0]).strip()[:150]
+        age = metadata.get("age")
+        try:
+            age_value = int(age) if age is not None else None
+        except (TypeError, ValueError):
+            age_value = None
+        parental_consent = bool(metadata.get("parental_consent", False))
+        if role == UserRole.CHILD and age_value is not None and age_value < 18:
+            if not parental_consent:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Parental consent is required for a minor.",
+                )
+
+        user = User(
+            email=email.lower(),
+            hashed_password="supabase-auth",
+            role=role,
+            parental_consent=parental_consent,
+        )
+        db.add(user)
+        db.flush()
+        db.add(
+            Profile(
+                user_id=user.id,
+                full_name=full_name,
+                age=age_value,
+                school_level=metadata.get("school_level"),
+                preferred_language=metadata.get("preferred_language", "fr"),
+            )
+        )
+
+    if mapping is None:
+        db.add(
+            SupabaseUserMap(
+                supabase_user_id=supabase_user_id,
+                user_id=user.id,
+            )
+        )
+    db.commit()
+    db.refresh(user)
     return user

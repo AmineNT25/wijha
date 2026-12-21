@@ -16,6 +16,7 @@ import {
 } from "@/src/components/Ui";
 import { translate } from "@/src/i18n";
 import { usePreferences } from "@/src/state/preferences";
+import { WijhaLoader } from "@/src/components/WijhaLoader";
 
 export default function ExploreScreen() {
   const language = usePreferences((state) => state.language);
@@ -137,9 +138,9 @@ export default function ExploreScreen() {
         {translate(language, "preview")}
       </AppText>
       {dashboard.isPending && (
-        <AppText language={language} style={{ color: palette.muted }}>
-          {translate(language, "loading")}
-        </AppText>
+        <View style={{ alignItems: "center", paddingVertical: 24 }}>
+          <WijhaLoader size={82} />
+        </View>
       )}
       {dashboard.isError && (
         <AppText language={language} style={{ color: palette.orange }}>

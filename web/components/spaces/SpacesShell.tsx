@@ -108,6 +108,11 @@ export function SpacesShell({
             </span>
           </div>
         </div>
+        <form action="/sign-out" method="post" className="sidebar-signout">
+          <button type="submit">
+            {localized(language, "Se déconnecter", "Sign out", "تسجيل الخروج")}
+          </button>
+        </form>
       </aside>
 
       <main className="app-main">

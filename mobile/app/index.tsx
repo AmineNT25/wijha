@@ -1,10 +1,12 @@
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { useEffect } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AppText, usePalette } from "@/src/components/Ui";
 import { translate } from "@/src/i18n";
 import { usePreferences } from "@/src/state/preferences";
+import { WijhaLoader } from "@/src/components/WijhaLoader";
+import { supabase } from "@/src/lib/supabase";
 
 export default function IndexRoute() {
   const language = usePreferences((state) => state.language);
@@ -12,14 +14,20 @@ export default function IndexRoute() {
   const palette = usePalette();
 
   useEffect(() => {
-    if (hasHydrated) {
-      router.replace("/home");
-    }
+    if (!hasHydrated) return;
+    void (async () => {
+      if (!supabase) {
+        router.replace("/sign-in" as Href);
+        return;
+      }
+      const { data } = await supabase.auth.getSession();
+      router.replace((data.session ? "/home" : "/sign-in") as Href);
+    })();
   }, [hasHydrated]);
 
   return (
     <View style={[styles.loading, { backgroundColor: palette.background }]}>
-      <ActivityIndicator color={palette.text} />
+      <WijhaLoader size={92} />
       <AppText language={language}>{translate(language, "loading")}</AppText>
     </View>
   );

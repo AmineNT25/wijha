@@ -8,6 +8,7 @@ import type {
 } from "@/src/api/contracts";
 import type { Language } from "@/src/i18n";
 import { demoDashboard } from "@/src/data/demoDashboard";
+import { supabase } from "@/src/lib/supabase";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
 const ACCESS_TOKEN_KEY = "access_token";
@@ -63,7 +64,11 @@ async function request<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+  let token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+  if (!token && supabase) {
+    const { data } = await supabase.auth.getSession();
+    token = data.session?.access_token ?? null;
+  }
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }

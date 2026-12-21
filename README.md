@@ -13,6 +13,30 @@ and dark themes.
 
 > AI guides, supports, and inspires — but never decides for the child.
 
+## Supabase configuration
+
+Create a Supabase project and configure Auth email/password. Set these public
+variables in `web/.env.local` and `mobile/.env`:
+
+```text
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+```
+
+Configure the backend separately in `backend/.env`:
+
+```text
+SUPABASE_URL=https://your-project-ref.supabase.co
+DATABASE_URL=postgresql+psycopg://postgres:password@db.project-ref.supabase.co:5432/postgres
+```
+
+Use the database connection string and publishable key from Supabase. Never put
+the Supabase service-role key or JWT secret in a frontend environment variable.
+For legacy Supabase projects using HS256, set `SUPABASE_JWT_SECRET` only on the
+backend; asymmetric JWKS verification is used automatically otherwise.
+
 ## Objectives
 
 - Discover individual interests and potential.

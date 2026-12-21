@@ -13,6 +13,7 @@ alembic
 passlib[bcrypt]
 bcrypt
 pyjwt
+cryptography
 
 # --- Configuration & Requêtes HTTP (communication Backend <-> IA) ---
 python-dotenv

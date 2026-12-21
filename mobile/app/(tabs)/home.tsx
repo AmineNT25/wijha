@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { careerApi } from "@/src/api/client";
 import {
@@ -17,6 +17,7 @@ import { CareerCard } from "@/src/components/CareerCard";
 import { interestCopy, subjectCopy } from "@/src/data/careerCopy";
 import { translate } from "@/src/i18n";
 import { usePreferences } from "@/src/state/preferences";
+import { WijhaLoader } from "@/src/components/WijhaLoader";
 
 export default function HomeScreen() {
   const language = usePreferences((state) => state.language);
@@ -30,7 +31,7 @@ export default function HomeScreen() {
   if (dashboard.isPending) {
     return (
       <Screen language={language} contentContainerStyle={styles.centered}>
-        <ActivityIndicator color={palette.text} />
+        <WijhaLoader size={82} />
         <AppText language={language}>{translate(language, "loading")}</AppText>
       </Screen>
     );

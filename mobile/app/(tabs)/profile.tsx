@@ -4,6 +4,7 @@ import * as Notifications from "expo-notifications";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
+import { router, type Href } from "expo-router";
 
 import { careerApi, isApiConfigured } from "@/src/api/client";
 import type {
@@ -26,6 +27,7 @@ import {
 } from "@/src/i18n";
 import { usePreferences } from "@/src/state/preferences";
 import type { ThemeMode } from "@/src/theme";
+import { supabase } from "@/src/lib/supabase";
 
 const languages: { code: Language; label: string }[] = [
   { code: "fr", label: "FR" },
@@ -123,6 +125,11 @@ export default function ProfileScreen() {
         reason instanceof Error ? reason.message : translate(language, "error"),
       );
     }
+  };
+
+  const signOut = async () => {
+    if (supabase) await supabase.auth.signOut();
+    router.replace("/sign-in" as Href);
   };
 
   const activeTheme: ThemeMode = theme;
@@ -283,6 +290,10 @@ export default function ProfileScreen() {
           </AppText>
         ) : null}
       </Card>
+
+      <ActionButton onPress={() => void signOut()} variant="secondary">
+        {language === "ar" ? "تسجيل الخروج" : language === "fr" ? "Se déconnecter" : "Sign out"}
+      </ActionButton>
 
       <View style={styles.brandFooter}>
         <Image

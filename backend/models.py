@@ -22,6 +22,19 @@ class UserRole(str, enum.Enum):
     PARENT = "parent"
 
 
+class SupabaseUserMap(Base):
+    __tablename__ = "supabase_user_map"
+
+    supabase_user_id = Column(String(36), primary_key=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
+
+
 class User(Base):
     __tablename__ = "users"
 
