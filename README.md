@@ -32,7 +32,10 @@ set the Site URL to that production URL and add
 `https://wijha-frontend-five.vercel.app/**` and `http://localhost:3000/**` to
 the allowed redirect URLs. Auth email templates should link through
 `{{ .ConfirmationURL }}` so Supabase validates each one-time token before
-redirecting to the app.
+redirecting to the app. After verification, the callback sends the user to
+`/sign-in`. Start signup from the production site to keep the confirmation flow
+on the production domain; emails already sent keep their original redirect and
+must be resent after changing configuration.
 
 Configure the backend separately in `backend/.env`:
 

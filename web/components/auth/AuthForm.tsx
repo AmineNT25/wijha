@@ -121,7 +121,7 @@ export function AuthForm({ mode, language: providedLanguage }: { mode: Mode; lan
         password,
         options: {
           emailRedirectTo: getAuthRedirectUrl(
-            "/auth/callback?next=/spaces",
+            "/auth/callback?next=/sign-in",
           ),
           data: {
             full_name: String(form.get("name") ?? "").trim(),
