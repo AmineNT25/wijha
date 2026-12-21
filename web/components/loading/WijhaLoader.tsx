@@ -21,7 +21,7 @@ export function WijhaLoader({
       <span className="wijha-loader-glow" />
       <span className="wijha-loader-arc wijha-loader-arc-outer" />
       <span className="wijha-loader-arc wijha-loader-arc-inner" />
-      <Image src="/favicon.png" alt="" width={size} height={size} />
+      <Image src="/wijha-icon.png" alt="" width={size} height={size} />
       <span className="wijha-loader-needle" />
       <span className="sr-only">{label}</span>
     </div>

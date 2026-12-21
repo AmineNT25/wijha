@@ -24,7 +24,7 @@ export function WijhaLoader({ size = 82 }: { size?: number }) {
     <View style={[styles.loader, { width: size, height: size }]}>
       <Animated.View style={[styles.arc, { transform: [{ rotate }] }]} />
       <Image
-        source={require("@/assets/images/favicon.png")}
+        source={require("@/assets/images/icon.png")}
         style={styles.favicon}
         resizeMode="contain"
       />
