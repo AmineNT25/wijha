@@ -12,9 +12,10 @@ import type {
 interface SchoolPageProps {
   data: DashboardData;
   language: Language;
+  demoMode?: boolean;
 }
 
-export function SchoolPage({ data, language }: SchoolPageProps) {
+export function SchoolPage({ data, language, demoMode = false }: SchoolPageProps) {
   const t = spaceCopy[language];
   const [fileName, setFileName] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -65,13 +66,15 @@ export function SchoolPage({ data, language }: SchoolPageProps) {
             )}
           </p>
         </div>
-        <button
-          className="primary-button"
-          onClick={() => document.getElementById("report-file")?.click()}
-          type="button"
-        >
-          {t.addReport}
-        </button>
+        {!demoMode ? (
+          <button
+            className="primary-button"
+            onClick={() => document.getElementById("report-file")?.click()}
+            type="button"
+          >
+            {t.addReport}
+          </button>
+        ) : null}
       </div>
       <div className="school-layout">
         <section className="panel results-panel">
@@ -110,81 +113,96 @@ export function SchoolPage({ data, language }: SchoolPageProps) {
           </div>
         </section>
 
-        <aside className="upload-card">
-          <p className="overline">
-            {localized(language, "Nouveau document", "New document", "وثيقة جديدة")}
-          </p>
-          <h2>{t.uploadTitle}</h2>
-          <p>{fileName || t.uploadHint}</p>
-          <input
-            accept=".pdf,application/pdf"
-            id="report-file"
-            onChange={(event) => {
-              const file = event.target.files?.[0] ?? null;
-              setSelectedFile(file);
-              setFileName(file?.name ?? "");
-              setAnalysis(null);
-              setUploadError("");
-              setUploadState("idle");
-            }}
-            type="file"
-          />
-          <label htmlFor="report-file">
-            {fileName
-              ? localized(language, "Changer de fichier", "Change file", "تغيير الملف")
-              : t.chooseFile}
-          </label>
-          {fileName && (
-            <button
-              disabled={uploadState === "uploading"}
-              onClick={prepareAnalysis}
-              type="button"
-            >
-              {uploadState === "uploading"
-                ? localized(language, "Envoi en cours…", "Uploading…", "جارٍ الرفع…")
-                : uploadState === "ready"
-                  ? localized(
-                      language,
-                      "Notes extraites",
-                      "Grades extracted",
-                      "تم استخراج النقط",
-                    )
-                  : localized(
-                      language,
-                      "Préparer l’analyse",
-                      "Prepare analysis",
-                      "تحضير التحليل",
-                    )}
-            </button>
-          )}
-          <small>
-            {localized(
-              language,
-              "Les notes extraites restent à vérifier et ne sont pas enregistrées.",
-              "Extracted grades must be reviewed and are not saved.",
-              "يجب مراجعة النقط المستخرجة، وهي غير محفوظة.",
+        {demoMode ? (
+          <aside className="upload-card">
+            <p className="overline">{localized(language, "Démo", "Demo", "عرض تجريبي")}</p>
+            <h2>{localized(language, "Bulletin de démonstration", "Sample school report", "كشف نقط تجريبي")}</h2>
+            <p>
+              {localized(
+                language,
+                "Les notes affichées sont fictives. L’import de documents est désactivé dans la démo.",
+                "Displayed grades are fictional. Document uploads are disabled in the demo.",
+                "النقط المعروضة افتراضية. رفع الوثائق معطل في العرض التجريبي.",
+              )}
+            </p>
+          </aside>
+        ) : (
+          <aside className="upload-card">
+            <p className="overline">
+              {localized(language, "Nouveau document", "New document", "وثيقة جديدة")}
+            </p>
+            <h2>{t.uploadTitle}</h2>
+            <p>{fileName || t.uploadHint}</p>
+            <input
+              accept=".pdf,application/pdf"
+              id="report-file"
+              onChange={(event) => {
+                const file = event.target.files?.[0] ?? null;
+                setSelectedFile(file);
+                setFileName(file?.name ?? "");
+                setAnalysis(null);
+                setUploadError("");
+                setUploadState("idle");
+              }}
+              type="file"
+            />
+            <label htmlFor="report-file">
+              {fileName
+                ? localized(language, "Changer de fichier", "Change file", "تغيير الملف")
+                : t.chooseFile}
+            </label>
+            {fileName && (
+              <button
+                disabled={uploadState === "uploading"}
+                onClick={prepareAnalysis}
+                type="button"
+              >
+                {uploadState === "uploading"
+                  ? localized(language, "Envoi en cours…", "Uploading…", "جارٍ الرفع…")
+                  : uploadState === "ready"
+                    ? localized(
+                        language,
+                        "Notes extraites",
+                        "Grades extracted",
+                        "تم استخراج النقط",
+                      )
+                    : localized(
+                        language,
+                        "Préparer l’analyse",
+                        "Prepare analysis",
+                        "تحضير التحليل",
+                      )}
+              </button>
             )}
-          </small>
-          {uploadError ? <small role="alert">{uploadError}</small> : null}
-          {analysis ? (
-            <div className="report-analysis" aria-live="polite">
-              <strong>
+            <small>
+              {localized(
+                language,
+                "Les notes extraites restent à vérifier et ne sont pas enregistrées.",
+                "Extracted grades must be reviewed and are not saved.",
+                "يجب مراجعة النقط المستخرجة، وهي غير محفوظة.",
+              )}
+            </small>
+            {uploadError ? <small role="alert">{uploadError}</small> : null}
+            {analysis ? (
+              <div className="report-analysis" aria-live="polite">
+                <strong>
                 {localized(
                   language,
                   "Notes extraites · à vérifier",
                   "Extracted grades · review required",
                   "النقط المستخرجة · تتطلب المراجعة",
                 )}
-              </strong>
-              {Object.entries(analysis.notes).map(([subject, grade]) => (
-                <div className="report-analysis-row" key={subject}>
-                  <span>{subject}</span>
-                  <b>{grade}/20</b>
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </aside>
+                </strong>
+                {Object.entries(analysis.notes).map(([subject, grade]) => (
+                  <div className="report-analysis-row" key={subject}>
+                    <span>{subject}</span>
+                    <b>{grade}/20</b>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </aside>
+        )}
       </div>
     </>
   );

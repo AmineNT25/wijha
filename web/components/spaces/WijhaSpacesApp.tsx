@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import "@/app/spaces/spaces.css";
 import { careerApi } from "@/services/careerApi";
 import type { DashboardData, SpacePage, UserRole } from "@/types/career";
+import { demoSeed } from "@/data/mockDashboard";
 import { useWijhaPreferences } from "@/state/preferences";
 import { SpacesShell } from "./SpacesShell";
 import { ChildParentDashboard } from "./ChildParentDashboard";
@@ -13,7 +14,7 @@ import { CareersPage } from "./CareersPage";
 import { AssistantPage } from "./AssistantPage";
 import { GoalsPage } from "./GoalsPage";
 
-export function WijhaSpacesApp() {
+export function WijhaSpacesApp({ demoMode = false }: { demoMode?: boolean }) {
   const searchParams = useSearchParams();
   const { language, setLanguage, theme, setTheme } = useWijhaPreferences();
   const initialRole: UserRole =
@@ -29,7 +30,9 @@ export function WijhaSpacesApp() {
 
   const [page, setPage] = useState<SpacePage>(initialPage);
   const [role] = useState<UserRole>(initialRole);
-  const [data, setData] = useState<DashboardData | null>(null);
+  const [data, setData] = useState<DashboardData | null>(() =>
+    demoMode ? demoSeed : null,
+  );
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -38,6 +41,7 @@ export function WijhaSpacesApp() {
   }, [language]);
 
   useEffect(() => {
+    if (demoMode) return;
     let active = true;
     careerApi
       .getDashboard()
@@ -49,7 +53,7 @@ export function WijhaSpacesApp() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [demoMode]);
 
   if (error) return <div className="state-screen">{error}</div>;
   if (!data) {
@@ -59,6 +63,7 @@ export function WijhaSpacesApp() {
   return (
     <SpacesShell
       darkMode={theme === "dark"}
+      demoMode={demoMode}
       language={language}
       onChangeLanguage={setLanguage}
       onSelectPage={setPage}
@@ -74,9 +79,13 @@ export function WijhaSpacesApp() {
           onNavigate={setPage}
         />
       )}
-      {page === "bulletins" && <SchoolPage data={data} language={language} />}
+      {page === "bulletins" && (
+        <SchoolPage data={data} demoMode={demoMode} language={language} />
+      )}
       {page === "careers" && <CareersPage data={data} language={language} />}
-      {page === "assistant" && <AssistantPage language={language} />}
+      {page === "assistant" && (
+        <AssistantPage demoMode={demoMode} language={language} />
+      )}
       {page === "goals" && <GoalsPage language={language} />}
     </SpacesShell>
   );

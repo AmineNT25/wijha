@@ -19,6 +19,7 @@ const copy = {
     signinLink: "Déjà un compte ? Se connecter", signupLink: "Créer un compte",
     forgotLink: "Mot de passe oublié ?", noMatch: "Les mots de passe ne correspondent pas.",
     weak: "Le mot de passe doit contenir au moins 8 caractères.", successReset: "Mot de passe mis à jour.",
+    unavailable: "La connexion est temporairement indisponible. Essaie la démo ou réessaie plus tard.",
   },
   en: {
     signIn: "Sign in", signUp: "Create account", forgot: "Forgot password",
@@ -29,6 +30,7 @@ const copy = {
     signinLink: "Already have an account? Sign in", signupLink: "Create account",
     forgotLink: "Forgot password?", noMatch: "Passwords do not match.",
     weak: "Password must contain at least 8 characters.", successReset: "Password updated.",
+    unavailable: "Sign-in is temporarily unavailable. Please use the live demo or try again later.",
   },
   ar: {
     signIn: "تسجيل الدخول", signUp: "إنشاء حساب", forgot: "نسيت كلمة المرور",
@@ -39,6 +41,7 @@ const copy = {
     signinLink: "لديك حساب؟ تسجيل الدخول", signupLink: "إنشاء حساب",
     forgotLink: "نسيت كلمة المرور؟", noMatch: "كلمتا المرور غير متطابقتين.",
     weak: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.", successReset: "تم تحديث كلمة المرور.",
+    unavailable: "تسجيل الدخول غير متاح مؤقتاً. استخدم العرض التجريبي أو حاول لاحقاً.",
   },
 } satisfies Record<Language, Record<string, string>>;
 
@@ -47,7 +50,6 @@ export function AuthForm({ mode, language: providedLanguage }: { mode: Mode; lan
   const language = providedLanguage ?? preferences.language;
   const router = useRouter();
   const searchParams = useSearchParams();
-  const supabase = createClient();
   const t = copy[language];
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -63,6 +65,14 @@ export function AuthForm({ mode, language: providedLanguage }: { mode: Mode; lan
     const password = String(form.get("password") ?? "");
 
     try {
+      if (
+        !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+        !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+      ) {
+        throw new Error(t.unavailable);
+      }
+      const supabase = createClient();
+
       if (mode === "forgot") {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,

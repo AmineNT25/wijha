@@ -16,9 +16,10 @@ backend origin. Do not put secret keys in `NEXT_PUBLIC_*` variables. With no
 backend origin, the dashboard and school-report form use the existing preview
 responses in `services/careerApi.ts`.
 
-The main landing page is `app/page.tsx`; the guidance dashboard is available at
-`/spaces`. The legacy Vite entry point remains in `src/` but is not used by the
-Next.js build.
+The main landing page is `app/page.tsx`; the authenticated guidance dashboard
+is available at `/spaces`, and the public local-data presentation is at `/demo`.
+The legacy Vite entry point remains in `src/` but is not used by the Next.js
+build.
 
 ## Checks and deployment
 

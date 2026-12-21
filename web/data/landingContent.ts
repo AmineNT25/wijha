@@ -13,6 +13,9 @@ export interface LandingContent {
       security: string;
     };
     ctaPrimary: string;
+    ctaDemo: string;
+    ctaSignIn: string;
+    ctaSignUp: string;
   };
   hero: {
     eyebrow: string;
@@ -22,6 +25,7 @@ export interface LandingContent {
     pills: string[];
     ctaExplore: string;
     ctaSpaces: string;
+    ctaDemo: string;
     logoAlt: string;
   };
   corePrinciple: {
@@ -192,6 +196,9 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
         security: "Security",
       },
       ctaPrimary: "Dashboard",
+      ctaDemo: "Live demo",
+      ctaSignIn: "Sign in",
+      ctaSignUp: "Sign up",
     },
     hero: {
       eyebrow: "WIJHA",
@@ -207,6 +214,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
       ],
       ctaExplore: "View dashboard",
       ctaSpaces: "Explore careers",
+      ctaDemo: "Try the live demo",
       logoAlt: "WIJHA — Ton parcours, notre guide",
     },
     corePrinciple: {
@@ -577,6 +585,9 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
         security: "Sécurité",
       },
       ctaPrimary: "Tableau de bord",
+      ctaDemo: "Démo en direct",
+      ctaSignIn: "Connexion",
+      ctaSignUp: "Créer un compte",
     },
     hero: {
       eyebrow: "WIJHA",
@@ -592,6 +603,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
       ],
       ctaExplore: "Voir le tableau de bord",
       ctaSpaces: "Explorer les carrières",
+      ctaDemo: "Essayer la démo",
       logoAlt: "WIJHA — Ton parcours, notre guide",
     },
     corePrinciple: {
@@ -966,6 +978,9 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
         security: "الأمان",
       },
       ctaPrimary: "لوحة التحكم",
+      ctaDemo: "عرض تجريبي مباشر",
+      ctaSignIn: "تسجيل الدخول",
+      ctaSignUp: "إنشاء حساب",
     },
     hero: {
       eyebrow: "وجهة",
@@ -981,6 +996,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
       ],
       ctaExplore: "عرض لوحة التحكم",
       ctaSpaces: "استكشف المهن",
+      ctaDemo: "جرّب العرض التجريبي",
       logoAlt: "وجهة — مسارك، دليلنا",
     },
     corePrinciple: {

@@ -78,8 +78,19 @@ export function HeroAndProblem({ content, language, theme }: SectionProps) {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/spaces"
+              href="/demo"
               className="inline-flex items-center gap-2 rounded-md bg-[#C8E028] px-5 py-3 text-sm font-bold text-[#0E1E4A] transition-colors hover:bg-[#d7ee38]"
+            >
+              <span>{content.hero.ctaDemo}</span>
+              <ArrowRightIcon className="h-4 w-4 rtl:rotate-180" />
+            </Link>
+            <Link
+              href="/spaces"
+              className={`inline-flex items-center gap-2 rounded-md border px-5 py-3 text-sm font-semibold transition-colors ${
+                isDark
+                  ? "border-white/30 text-white hover:bg-white/10"
+                  : "border-[#142957]/25 text-[#142957] hover:bg-black/5"
+              }`}
             >
               <span>{content.hero.ctaExplore}</span>
               <ArrowRightIcon className="h-4 w-4 rtl:rotate-180" />

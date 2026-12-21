@@ -14,6 +14,7 @@ interface SpacesShellProps {
   darkMode: boolean;
   onToggleDarkMode: (checked: boolean) => void;
   userFirstName: string;
+  demoMode?: boolean;
   children: React.ReactNode;
 }
 
@@ -26,6 +27,7 @@ export function SpacesShell({
   darkMode,
   onToggleDarkMode,
   userFirstName,
+  demoMode = false,
   children,
 }: SpacesShellProps) {
   const activeLabel = useMemo(
@@ -108,11 +110,17 @@ export function SpacesShell({
             </span>
           </div>
         </div>
-        <form action="/sign-out" method="post" className="sidebar-signout">
-          <button type="submit">
-            {localized(language, "Se déconnecter", "Sign out", "تسجيل الخروج")}
-          </button>
-        </form>
+        {demoMode ? (
+          <Link className="sidebar-signout" href="/">
+            {localized(language, "Quitter la démo", "Exit demo", "الخروج من العرض")}
+          </Link>
+        ) : (
+          <form action="/sign-out" method="post" className="sidebar-signout">
+            <button type="submit">
+              {localized(language, "Se déconnecter", "Sign out", "تسجيل الخروج")}
+            </button>
+          </form>
+        )}
       </aside>
 
       <main className="app-main">
@@ -159,7 +167,19 @@ export function SpacesShell({
           </div>
         </header>
 
-        <div className="page-content">{children}</div>
+        <div className="page-content">
+          {demoMode ? (
+            <p className="demo-banner" role="note">
+              {localized(
+                language,
+                "Démo : données fictives chargées localement. Aucune connexion, aucun envoi ni changement de données.",
+                "Demo: fictional data loaded locally. No sign-in, uploads, or data changes.",
+                "عرض تجريبي: بيانات افتراضية محلية. لا تسجيل دخول أو إرسال أو تغيير للبيانات.",
+              )}
+            </p>
+          ) : null}
+          {children}
+        </div>
       </main>
 
       <nav

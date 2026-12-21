@@ -21,7 +21,7 @@ export function AuthShell({
     <main className="auth-page" dir={language === "ar" ? "rtl" : "ltr"} lang={language}>
       <div className="auth-card">
         <Link className="auth-brand" href="/">
-          <Image src="/favicon.png" alt="" width={32} height={32} />
+          <Image src="/wijha-icon.png" alt="" width={32} height={32} />
           <strong>WIJHA</strong>
         </Link>
         <WijhaLoader size={64} label={title} />

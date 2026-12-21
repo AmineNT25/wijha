@@ -1,6 +1,6 @@
 import type { DashboardData } from "@/types/career";
 
-export const mockDashboard: DashboardData = {
+export const demoSeed: DashboardData = {
   user: { id: "usr_001", firstName: "Lina", age: 14 },
   profileCompletion: 72,
   average: 15.8,
@@ -98,3 +98,5 @@ export const mockDashboard: DashboardData = {
     },
   ],
 };
+
+export const mockDashboard = demoSeed;

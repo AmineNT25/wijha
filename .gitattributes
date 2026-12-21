@@ -148,3 +148,5 @@
 # Keep website images in Git so deployments receive the actual image data.
 public/wijha-logo.jpg -filter -diff -merge -text
 src/assets/wijha-logo.png -filter -diff -merge -text
+web/public/wijha-icon.png -filter -diff -merge -text
+web/app/icon.png -filter -diff -merge -text

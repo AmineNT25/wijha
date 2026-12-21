@@ -137,6 +137,35 @@ export function Navbar({
           </button>
 
           <Link
+            href="/demo"
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition-colors sm:px-4 ${
+              theme === "dark"
+                ? "border-[#C8E028] text-[#C8E028] hover:bg-[#C8E028]/10"
+                : "border-[#142957]/35 text-[#142957] hover:bg-slate-900/5"
+            }`}
+          >
+            {content.nav.ctaDemo}
+          </Link>
+
+          <Link
+            href="/sign-in"
+            className={`hidden whitespace-nowrap px-2 py-2 text-xs font-semibold sm:inline-flex ${
+              theme === "dark"
+                ? "text-slate-200 hover:text-white"
+                : "text-[#142957] hover:text-[#4862a0]"
+            }`}
+          >
+            {content.nav.ctaSignIn}
+          </Link>
+
+          <Link
+            href="/sign-up"
+            className="hidden whitespace-nowrap rounded-full bg-[#C8E028] px-3 py-2 text-xs font-bold text-[#0E1E4A] shadow-sm transition-colors hover:bg-[#d6ec3b] sm:inline-flex sm:px-4"
+          >
+            {content.nav.ctaSignUp}
+          </Link>
+
+          <Link
             href="/spaces"
             className="hidden shrink-0 whitespace-nowrap rounded-full bg-[#C8E028] px-4 py-2 text-xs font-bold text-[#0E1E4A] shadow-md transition-transform hover:scale-105 hover:bg-[#d6ec3b] sm:inline-flex"
           >

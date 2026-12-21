@@ -780,6 +780,17 @@
   font-size: 9px;
 }
 
+.demo-banner {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border: 1px solid #c8e028;
+  border-radius: 8px;
+  background: color-mix(in srgb, #c8e028 14%, var(--surface));
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .goals-layout {
   display: grid;
   grid-template-columns: 1.4fr 1fr;

@@ -7,6 +7,7 @@ import type { Language } from "@/types/career";
 
 interface AssistantPageProps {
   language: Language;
+  demoMode?: boolean;
 }
 
 interface ChatMessage {
@@ -14,7 +15,7 @@ interface ChatMessage {
   text: string;
 }
 
-export function AssistantPage({ language }: AssistantPageProps) {
+export function AssistantPage({ language, demoMode = false }: AssistantPageProps) {
   const t = spaceCopy[language];
   const [message, setMessage] = useState("");
   const [thread, setThread] = useState<ChatMessage[]>([]);
@@ -61,7 +62,16 @@ export function AssistantPage({ language }: AssistantPageProps) {
     setMessage("");
     setIsSending(true);
     try {
-      const response = await careerApi.sendAssistantMessage(content, language);
+      const response = demoMode
+        ? {
+            reply: localized(
+              language,
+              "Merci pour ta question ! Dans cette démo, explore les métiers et leurs compatibilités. Les réponses personnalisées seront disponibles dans l’espace connecté.",
+              "Thanks for your question! In this demo, explore careers and their match scores. Personalized answers are available in the signed-in workspace.",
+              "شكراً على سؤالك! في هذا العرض يمكنك استكشاف المهن ونسب التوافق. تتوفر الإجابات الشخصية في المساحة المسجلة.",
+            ),
+          }
+        : await careerApi.sendAssistantMessage(content, language);
       setThread((current) => [
         ...current,
         { from: "assistant", text: response.reply },

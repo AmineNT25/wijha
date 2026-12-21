@@ -37,6 +37,29 @@ the Supabase service-role key or JWT secret in a frontend environment variable.
 For legacy Supabase projects using HS256, set `SUPABASE_JWT_SECRET` only on the
 backend; asymmetric JWKS verification is used automatically otherwise.
 
+### Database migrations
+
+The backend schema is tracked in `supabase/migrations`. Link the CLI to the
+existing project and apply pending migrations (this project uses ref
+`kmzyhlgxunlkvgakmaew`):
+
+```powershell
+npx supabase login
+npx supabase link --project-ref kmzyhlgxunlkvgakmaew
+npx supabase db push
+```
+
+The migration creates the backend tables, including `supabase_user_map`.
+Review the migration before applying it to any database with existing data.
+Backend startup still uses SQLAlchemy `create_all` for compatibility.
+
+### Presentation demo
+
+The public `/demo` route uses the fictional, local fixture in
+`web/data/mockDashboard.ts`. It does not sign in, call the backend, upload
+files, or write to Supabase. The landing page's **Live demo** buttons open this
+route; `/spaces` remains protected by Supabase authentication.
+
 ## Objectives
 
 - Discover individual interests and potential.
