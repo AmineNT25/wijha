@@ -165,8 +165,10 @@ public frontend environment variables.
 Production deployment must enforce authentication, authorization, age-
 appropriate consent, and parent-child permissions on the backend, not through
 frontend role selection alone. The report endpoint currently returns extracted
-grades for review but does not validate or save them. User-facing auth screens,
-server-backed goals, and notification delivery are also not implemented yet.
+grades for review but does not validate or save them. Supabase-backed auth
+screens are implemented in the web client; configure and verify the Supabase
+project's URL, publishable key, email templates, and redirect URLs before use.
+Server-backed goals and notification delivery are not implemented yet.
 See [backend/README.md](./backend/README.md) and
 [mobile/README.md](./mobile/README.md) for integration details.
 
