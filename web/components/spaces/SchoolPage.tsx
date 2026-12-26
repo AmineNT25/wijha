@@ -26,6 +26,7 @@ interface SchoolPageProps {
   language: Language;
   demoMode?: boolean;
   demo?: DemoSchoolActions;
+  onSaved?: () => void | Promise<void>;
 }
 
 export function SchoolPage({
@@ -33,6 +34,7 @@ export function SchoolPage({
   language,
   demoMode = false,
   demo,
+  onSaved,
 }: SchoolPageProps) {
   const t = spaceCopy[language];
   const [fileName, setFileName] = useState("");
@@ -71,6 +73,7 @@ export function SchoolPage({
     try {
       setAnalysis(await careerApi.uploadSchoolReport(selectedFile));
       setUploadState("ready");
+      await onSaved?.();
     } catch (reason) {
       setUploadError(
         reason instanceof Error
@@ -343,9 +346,9 @@ export function SchoolPage({
             <small>
               {localized(
                 language,
-                "Les notes extraites restent à vérifier et ne sont pas enregistrées.",
-                "Extracted grades must be reviewed and are not saved.",
-                "يجب مراجعة النقط المستخرجة، وهي غير محفوظة.",
+                "Les notes extraites sont enregistrées et ajoutées à tes résultats.",
+                "Extracted grades are saved and added to your results.",
+                "تُحفظ النقط المستخرجة وتُضاف إلى نتائجك.",
               )}
             </small>
             {uploadError ? <small role="alert">{uploadError}</small> : null}
@@ -354,9 +357,9 @@ export function SchoolPage({
                 <strong>
                   {localized(
                     language,
-                    "Notes extraites · à vérifier",
-                    "Extracted grades · review required",
-                    "النقط المستخرجة · تتطلب المراجعة",
+                    "Notes extraites · enregistrées",
+                    "Extracted grades · saved",
+                    "النقط المستخرجة · محفوظة",
                   )}
                 </strong>
                 {Object.entries(analysis.notes).map(([subject, grade]) => (

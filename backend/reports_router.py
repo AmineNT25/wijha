@@ -5,6 +5,7 @@ from typing import List
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -119,6 +120,7 @@ def generate_report(
 async def analyze_school_report(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(
@@ -200,7 +202,47 @@ async def analyze_school_report(
             detail="No grades could be extracted from this report.",
         )
 
+    # Persist the extracted grades so they appear in the student's results
+    # (bulletin table, average and charts). Re-uploading a subject updates it
+    # in place rather than creating a duplicate row.
+    term_label = datetime.now().strftime("Bulletin importé · %m/%Y")
+    saved_notes: dict[str, float] = {}
+    for subject, grade in notes.items():
+        try:
+            grade_value = float(grade)
+        except (TypeError, ValueError):
+            continue
+        subject_name = str(subject).strip()[:100]
+        if not subject_name:
+            continue
+        existing = (
+            db.query(SchoolResult)
+            .filter(
+                SchoolResult.user_id == current_user.id,
+                func.lower(SchoolResult.subject) == subject_name.lower(),
+            )
+            .first()
+        )
+        if existing:
+            existing.grade = grade_value
+            existing.max_grade = 20.0
+            existing.term = term_label
+        else:
+            db.add(
+                SchoolResult(
+                    user_id=current_user.id,
+                    subject=subject_name,
+                    grade=grade_value,
+                    max_grade=20.0,
+                    term=term_label,
+                )
+            )
+        saved_notes[subject_name] = grade_value
+    db.commit()
+
     return SchoolReportAnalysisOut(
         jobId=uuid.uuid4().hex,
-        notes=notes,
+        status="saved",
+        notes=saved_notes or notes,
+        validated=True,
     )

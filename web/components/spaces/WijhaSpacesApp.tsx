@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import "@/app/spaces/spaces.css";
 import { careerApi } from "@/services/careerApi";
@@ -43,25 +43,24 @@ export function WijhaSpacesApp({ demoMode = false }: { demoMode?: boolean }) {
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
 
+  const loadDashboard = useCallback(async () => {
+    try {
+      const response = await careerApi.getDashboard();
+      setProdData(response);
+      setProdError("");
+    } catch (reason) {
+      setProdError(
+        reason instanceof Error
+          ? reason.message
+          : "Impossible de charger le tableau de bord.",
+      );
+    }
+  }, []);
+
   useEffect(() => {
     if (demoMode) return;
-    let active = true;
-    careerApi
-      .getDashboard()
-      .then((response) => active && setProdData(response))
-      .catch((reason) => {
-        if (active) {
-          setProdError(
-            reason instanceof Error
-              ? reason.message
-              : "Impossible de charger le tableau de bord.",
-          );
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [demoMode]);
+    void loadDashboard();
+  }, [demoMode, loadDashboard]);
 
   const activeData = useMemo<DashboardData | null>(() => {
     if (!demoMode) return prodData;
@@ -193,6 +192,7 @@ export function WijhaSpacesApp({ demoMode = false }: { demoMode?: boolean }) {
       {page === "bulletins" && (
         <SchoolPage
           data={activeData}
+          onSaved={loadDashboard}
           demo={
             demoMode && snapshot
               ? {
