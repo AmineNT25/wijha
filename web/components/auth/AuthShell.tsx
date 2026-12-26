@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ReactNode } from "react";
-import { WijhaLoader } from "@/components/loading/WijhaLoader";
 import type { Language } from "@/types/career";
 
 export function AuthShell({
@@ -24,7 +23,9 @@ export function AuthShell({
           <Image src="/wijha-icon.png" alt="" width={32} height={32} />
           <strong>WIJHA</strong>
         </Link>
-        <WijhaLoader size={64} label={title} />
+        <span className="auth-mark" aria-hidden="true">
+          <Image src="/wijha-icon.png" alt="" width={56} height={56} priority />
+        </span>
         <h1>{title}</h1>
         {children}
         {footer}
