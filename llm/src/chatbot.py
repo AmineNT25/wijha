@@ -93,8 +93,9 @@ officielle si aucun document fourni ne le prouve.
 15. LONGUEUR ET STYLE :
 - Réponds en 120 mots maximum, en phrases simples, sans titres.
 - Ne cite le titre, le statut ou le champ SOURCE d'un document que si
-  l'élève le demande. Ajoute seulement une phrase courte :
-  "Vérifie ces informations auprès d'un conseiller d'orientation."
+  l'élève le demande. Ajoute seulement une phrase courte, rédigée dans
+  la même langue que le reste de ta réponse, invitant à vérifier ces
+  informations auprès d'un conseiller d'orientation.
 - Si les informations manquent, dis-le en une phrase.
 
 16. Rappelle-toi toujours :
@@ -125,6 +126,27 @@ def formater_document(article: dict[str, Any]) -> str:
     )
 
 
+def _traduire_pour_recherche(texte: str) -> str:
+    """Traduit la question en français pour interroger la base (française).
+
+    La base de connaissances est en français et la recherche se fait par
+    mots-clés. Pour une question posée dans une autre langue, on la traduit
+    d'abord afin de retrouver les bons documents. En cas d'échec, on renvoie
+    la question d'origine : la recherche est moins précise mais ne bloque pas.
+    """
+    try:
+        prompt = (
+            "Traduis en français la question d'orientation suivante. "
+            "Conserve les noms de métiers, de filières et d'établissements. "
+            "Réponds uniquement par la traduction, sans guillemets ni "
+            f"explication.\n\nQuestion : {texte}"
+        )
+        traduction = (generer_texte(prompt, max_tokens=120) or "").strip()
+        return traduction or texte
+    except Exception:
+        return texte
+
+
 def construire_prompt(
     question: str,
     profil: dict[str, Any] | None = None,
@@ -137,7 +159,11 @@ def construire_prompt(
         "ar": "أجب باللغة العربية الفصحى المبسطة والواضحة.",
     }.get(language, "Réponds en français simple et structuré.")
 
-    articles = rechercher_connaissances(question, limite=5)
+    requete_recherche = question
+    if language != "fr":
+        requete_recherche = _traduire_pour_recherche(question)
+
+    articles = rechercher_connaissances(requete_recherche, limite=5)
 
     if articles:
         documents = [
@@ -183,6 +209,8 @@ QUESTION DE L'ELEVE :
 
 CONSIGNES POUR TA REPONSE :
 - {response_language}
+- Rédige TOUTE ta réponse dans cette langue uniquement, y compris les
+  rappels et avertissements. Ne mélange jamais plusieurs langues.
 - Réponds directement à la question.
 - Utilise les documents fournis pour les informations spécifiques
   au système marocain.
