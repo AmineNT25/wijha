@@ -90,23 +90,37 @@ export function SpacesShell({
         </Link>
 
         <div className="sidebar-profile">
-          <div className="avatar">LB</div>
+          <div className="avatar">
+            {userFirstName
+              .split(/\s+/)
+              .map((w) => w[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase() || "WJ"}
+          </div>
           <div>
-            <strong>{userFirstName} B.</strong>
+            <strong>{userFirstName}</strong>
             <span>
-              {role === "child"
+              {demoMode
                 ? localized(
                     language,
-                    "Profil enfant",
-                    "Child profile",
-                    "ملف الطفل",
+                    "Démo en direct",
+                    "Live demo",
+                    "عرض مباشر",
                   )
-                : localized(
-                    language,
-                    "Vue parent",
-                    "Parent view",
-                    "عرض ولي الأمر",
-                  )}
+                : role === "child"
+                  ? localized(
+                      language,
+                      "Profil enfant",
+                      "Child profile",
+                      "ملف الطفل",
+                    )
+                  : localized(
+                      language,
+                      "Vue parent",
+                      "Parent view",
+                      "عرض ولي الأمر",
+                    )}
             </span>
           </div>
         </div>
@@ -168,16 +182,6 @@ export function SpacesShell({
         </header>
 
         <div className="page-content">
-          {demoMode ? (
-            <p className="demo-banner" role="note">
-              {localized(
-                language,
-                "Démo : données fictives chargées localement. Aucune connexion, aucun envoi ni changement de données.",
-                "Demo: fictional data loaded locally. No sign-in, uploads, or data changes.",
-                "عرض تجريبي: بيانات افتراضية محلية. لا تسجيل دخول أو إرسال أو تغيير للبيانات.",
-              )}
-            </p>
-          ) : null}
           {children}
         </div>
       </main>

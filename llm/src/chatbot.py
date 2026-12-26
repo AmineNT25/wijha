@@ -221,6 +221,7 @@ def appeler_qwen(prompt: str) -> str:
         "prompt": prompt,
         "stream": False,
         "think": False,
+        "keep_alive": "30m",
         "options": {
             "temperature": AI_TEMPERATURE,
             "num_predict": 1200,

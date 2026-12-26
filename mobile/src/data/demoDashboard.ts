@@ -5,6 +5,7 @@ export const demoDashboard: DashboardData = {
   profileCompletion: 72,
   average: 15.8,
   discoveredCareers: 12,
+  favoritesCount: 4,
   interests: [
     { name: "Sciences & environnement", score: 88 },
     { name: "Création numérique", score: 76 },

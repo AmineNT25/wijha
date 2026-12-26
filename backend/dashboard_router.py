@@ -308,14 +308,17 @@ def get_frontend_dashboard(
 ):
     results = db.query(SchoolResult).filter(SchoolResult.user_id == current_user.id).all()
     interests = db.query(UserInterest).filter(UserInterest.user_id == current_user.id).all()
-    interactions = (
+    user_interactions = (
         db.query(UserCareerInteraction)
         .filter(
             UserCareerInteraction.user_id == current_user.id,
-            UserCareerInteraction.is_discovered.is_(True),
         )
-        .order_by(UserCareerInteraction.match_score.desc())
         .all()
+    )
+    interactions = sorted(
+        (item for item in user_interactions if item.is_discovered),
+        key=lambda item: item.match_score,
+        reverse=True,
     )
     careers_by_id = {
         career.id: career
@@ -354,6 +357,7 @@ def get_frontend_dashboard(
             2,
         ),
         "discoveredCareers": len(interactions),
+        "favoritesCount": sum(1 for item in user_interactions if item.is_favorite),
         "interests": [
             {"name": interest.category, "score": interest.score}
             for interest in interests

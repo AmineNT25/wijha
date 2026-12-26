@@ -1,4 +1,3 @@
-import { mockDashboard } from "@/data/mockDashboard";
 import type {
   DashboardData,
   Language,
@@ -27,7 +26,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    throw new Error(`API request failed with status ${response.status}`);
+    let detail = "";
+    try {
+      const body = await response.clone().json();
+      if (body && typeof body.detail === "string") detail = body.detail;
+    } catch {
+      // Non-JSON error body; fall back to a generic message.
+    }
+    throw new Error(
+      detail || `API request failed with status ${response.status}`,
+    );
   }
 
   return response.json() as Promise<T>;
@@ -35,7 +43,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const careerApi = {
   async getDashboard(): Promise<DashboardData> {
-    if (!API_BASE_URL) return Promise.resolve(mockDashboard);
+    if (!API_BASE_URL) {
+      throw new Error(
+        "Dashboard API is not configured. Set NEXT_PUBLIC_API_BASE_URL to the deployed FastAPI URL.",
+      );
+    }
     return request<DashboardData>("/api/v1/dashboard");
   },
 

@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import * as Notifications from "expo-notifications";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { router, type Href } from "expo-router";
@@ -41,6 +41,7 @@ export default function ProfileScreen() {
   const setLanguage = usePreferences((state) => state.setLanguage);
   const setTheme = usePreferences((state) => state.setTheme);
   const palette = usePalette();
+  const queryClient = useQueryClient();
   const dashboard = useQuery({
     queryKey: ["dashboard"],
     queryFn: careerApi.getDashboard,
@@ -129,12 +130,11 @@ export default function ProfileScreen() {
 
   const signOut = async () => {
     if (supabase) await supabase.auth.signOut();
+    queryClient.clear();
     router.replace("/sign-in" as Href);
   };
 
   const activeTheme: ThemeMode = theme;
-  const isDemo = dashboard.data?.source === "demo";
-
   return (
     <Screen language={language}>
       <View style={styles.heading}>
@@ -146,12 +146,12 @@ export default function ProfileScreen() {
       <Card style={styles.identity}>
         <View style={[styles.avatar, { backgroundColor: palette.accent }]}>
           <AppText language={language} style={styles.avatarText}>
-            {dashboard.data?.data.user.firstName.slice(0, 1) ?? "W"}
+            {dashboard.data?.user.firstName.slice(0, 1) ?? "W"}
           </AppText>
         </View>
         <View style={styles.identityText}>
           <AppText language={language} style={styles.identityName}>
-            {dashboard.data?.data.user.firstName ?? "WIJHA"}
+            {dashboard.data?.user.firstName ?? "WIJHA"}
           </AppText>
           <AppText language={language} style={{ color: palette.muted }}>
             {translate(language, "studentProfile")}
@@ -159,12 +159,6 @@ export default function ProfileScreen() {
         </View>
         <Feather color={palette.muted} name="chevron-right" size={18} />
       </Card>
-
-      {isDemo && (
-        <AppText language={language} style={[styles.note, { color: palette.muted }]}>
-          {translate(language, "demoMode")}
-        </AppText>
-      )}
 
       <SectionTitle language={language}>
         {translate(language, "schoolResults")}
@@ -305,7 +299,7 @@ export default function ProfileScreen() {
         <AppText language={language} style={[styles.note, { color: palette.muted }]}>
           {dashboard.data
             ? `${translate(language, "learningStage")}: ${learningStage(
-                dashboard.data.data.user.age,
+                dashboard.data.user.age,
                 language,
               )}`
             : translate(language, "loading")}

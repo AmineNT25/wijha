@@ -39,6 +39,7 @@ export interface DashboardData {
   profileCompletion: number;
   average: number;
   discoveredCareers: number;
+  favoritesCount: number;
   interests: Interest[];
   subjects: Subject[];
   careers: Career[];

@@ -2,12 +2,10 @@ import * as SecureStore from "expo-secure-store";
 
 import type {
   DashboardData,
-  DashboardResult,
   SchoolReportAnalysis,
   SchoolReportAsset,
 } from "@/src/api/contracts";
 import type { Language } from "@/src/i18n";
-import { demoDashboard } from "@/src/data/demoDashboard";
 import { supabase } from "@/src/lib/supabase";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
@@ -89,15 +87,8 @@ async function request<T>(
 }
 
 export const careerApi = {
-  async getDashboard(): Promise<DashboardResult> {
-    if (!API_BASE_URL) {
-      return { data: demoDashboard, source: "demo" };
-    }
-
-    return {
-      data: await request<DashboardData>("/api/v1/dashboard"),
-      source: "api",
-    };
+  async getDashboard(): Promise<DashboardData> {
+    return request<DashboardData>("/api/v1/dashboard");
   },
 
   async uploadSchoolReport(

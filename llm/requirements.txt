@@ -1,6 +1,7 @@
 python-dotenv
 pymupdf
 pytest
+httpx
 fastapi
 uvicorn
 python-multipart

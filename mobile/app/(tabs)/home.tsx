@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { careerApi } from "@/src/api/client";
@@ -22,7 +21,6 @@ import { WijhaLoader } from "@/src/components/WijhaLoader";
 export default function HomeScreen() {
   const language = usePreferences((state) => state.language);
   const palette = usePalette();
-  const [chartSize, setChartSize] = useState({ width: 0, height: 118 });
   const dashboard = useQuery({
     queryKey: ["dashboard"],
     queryFn: careerApi.getDashboard,
@@ -50,45 +48,8 @@ export default function HomeScreen() {
     );
   }
 
-  const { data, source } = dashboard.data;
+  const data = dashboard.data;
   const careerMatch = data.careers[0]?.match ?? 0;
-  const averageTrend = [12.4, 13.2, 13.1, 14.2, 14.8, data.average];
-  const classTrend = [12, 12.7, 12.9, 13.2, 13.4, 13.4];
-  const chartMonths =
-    language === "fr"
-      ? ["Sept.", "Nov.", "Janv.", "Mars", "Avr.", "Juin"]
-      : language === "ar"
-        ? ["شتنبر", "نونبر", "يناير", "مارس", "أبريل", "يونيو"]
-        : ["Sep", "Nov", "Jan", "Mar", "Apr", "Jun"];
-  const pointList = (values: number[]) =>
-    values.map((value, index) => ({
-      x: 8 + ((chartSize.width - 16) * index) / (values.length - 1),
-      y: chartSize.height - 8 - ((value - 10) / 10) * (chartSize.height - 20),
-    }));
-  const lineSegments = (values: number[], color: string) => {
-    const points = pointList(values);
-    return points.slice(0, -1).map((point, index) => {
-      const next = points[index + 1];
-      const width = Math.hypot(next.x - point.x, next.y - point.y);
-      return (
-        <View
-          key={`${color}-${index}`}
-          style={[
-            styles.chartLine,
-            {
-              backgroundColor: color,
-              left: (point.x + next.x - width) / 2,
-              top: (point.y + next.y) / 2,
-              width,
-              transform: [
-                { rotate: `${Math.atan2(next.y - point.y, next.x - point.x)}rad` },
-              ],
-            },
-          ]}
-        />
-      );
-    });
-  };
   return (
     <Screen language={language}>
       <View style={styles.welcome}>
@@ -126,7 +87,7 @@ export default function HomeScreen() {
             {data.discoveredCareers}
           </AppText>
           <AppText language={language} style={[styles.statFoot, { color: palette.muted }]}>
-            4 {language === "fr" ? "favoris" : language === "ar" ? "في المفضلة" : "favorites"}
+            {data.favoritesCount} {language === "fr" ? "favoris" : language === "ar" ? "في المفضلة" : "favorites"}
           </AppText>
         </Card>
         <Card style={styles.statCard}>
@@ -145,10 +106,10 @@ export default function HomeScreen() {
             {translate(language, "goals")}
           </AppText>
           <AppText language={language} style={styles.statValue}>
-            5 / 8
+            —
           </AppText>
           <AppText language={language} style={[styles.statFoot, { color: palette.muted }]}>
-            {language === "fr" ? "atteints" : language === "ar" ? "مكتملة" : "completed"}
+            {language === "fr" ? "aucun objectif" : language === "ar" ? "لا توجد أهداف" : "no goals saved"}
           </AppText>
         </Card>
       </View>
@@ -158,64 +119,13 @@ export default function HomeScreen() {
           {language === "fr" ? "Moyenne sur l’année" : language === "ar" ? "المعدل خلال السنة" : "Average over the year"}
         </SectionTitle>
         <Card>
-          <View
-            accessibilityLabel={language === "fr" ? "Évolution de la moyenne et de la classe" : language === "ar" ? "تطور المعدل ومعدل القسم" : "Average compared with class"}
-            accessibilityRole="image"
-            onLayout={(event) => {
-              const { width, height } = event.nativeEvent.layout;
-              if (width !== chartSize.width || height !== chartSize.height) {
-                setChartSize({ width, height });
-              }
-            }}
-            style={styles.chart}
-          >
-            {[0, 1, 2].map((line) => (
-              <View
-                key={line}
-                style={[
-                  styles.chartGridline,
-                  { top: `${line * 42}%`, backgroundColor: palette.border },
-                ]}
-              />
-            ))}
-            {lineSegments(classTrend, palette.orange)}
-            {lineSegments(averageTrend, palette.text)}
-            {pointList(averageTrend).map((point, index) => (
-              <View
-                key={`student-${index}`}
-                style={[
-                  styles.chartPoint,
-                  {
-                    left: point.x - 4,
-                    top: point.y - 4,
-                    backgroundColor: palette.accent,
-                    borderColor: palette.text,
-                  },
-                ]}
-              />
-            ))}
-          </View>
-          <View style={styles.chartLabels}>
-            {chartMonths.map((month) => (
-              <AppText key={month} language={language} style={[styles.chartLabel, { color: palette.muted }]}>
-                {month}
-              </AppText>
-            ))}
-          </View>
-          <View style={styles.legend}>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: palette.text }]} />
-              <AppText language={language} style={[styles.legendText, { color: palette.muted }]}>
-                {language === "fr" ? "Toi" : language === "ar" ? "أنت" : "You"}
-              </AppText>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: palette.orange }]} />
-              <AppText language={language} style={[styles.legendText, { color: palette.muted }]}>
-                {language === "fr" ? "Classe" : language === "ar" ? "القسم" : "Class"}
-              </AppText>
-            </View>
-          </View>
+          <AppText language={language} style={[styles.supportingText, { color: palette.muted }]}>
+            {language === "fr"
+              ? "L’historique apparaîtra lorsque des bulletins seront enregistrés."
+              : language === "ar"
+                ? "سيظهر السجل بعد حفظ كشوف النقط."
+                : "Grade history will appear when school reports are saved."}
+          </AppText>
         </Card>
       </View>
 
@@ -224,21 +134,27 @@ export default function HomeScreen() {
           {translate(language, "interests")}
         </SectionTitle>
         <Card>
-          {data.interests.slice(0, 3).map((interest) => (
-            <View key={interest.name} style={styles.interest}>
-              <View style={styles.interestTop}>
-                <AppText language={language} style={styles.interestName}>
-                  {interestCopy(interest.name, language)}
-                </AppText>
-                <AppText language={language} style={[styles.interestScore, { color: palette.muted }]}>
-                  {interest.score}%
-                </AppText>
+          {data.interests.length ? (
+            data.interests.slice(0, 3).map((interest) => (
+              <View key={interest.name} style={styles.interest}>
+                <View style={styles.interestTop}>
+                  <AppText language={language} style={styles.interestName}>
+                    {interestCopy(interest.name, language)}
+                  </AppText>
+                  <AppText language={language} style={[styles.interestScore, { color: palette.muted }]}>
+                    {interest.score}%
+                  </AppText>
+                </View>
+                <View style={[styles.progressTrack, { backgroundColor: palette.soft }]}>
+                  <View style={makeProgressStyle(interest.score, palette.orange)} />
+                </View>
               </View>
-              <View style={[styles.progressTrack, { backgroundColor: palette.soft }]}>
-                <View style={makeProgressStyle(interest.score, palette.orange)} />
-              </View>
-            </View>
-          ))}
+            ))
+          ) : (
+            <AppText language={language} style={[styles.supportingText, { color: palette.muted }]}>
+              {language === "fr" ? "Aucun centre d’intérêt enregistré." : language === "ar" ? "لم تُحفظ أي اهتمامات بعد." : "No interests saved yet."}
+            </AppText>
+          )}
         </Card>
       </View>
 
@@ -247,16 +163,22 @@ export default function HomeScreen() {
           {translate(language, "subjects")}
         </SectionTitle>
         <Card>
-          {data.subjects.slice(0, 4).map((subject) => (
-            <View key={subject.name} style={styles.subject}>
-              <AppText language={language} style={styles.subjectName}>
-                {subjectCopy(subject.name, language)}
-              </AppText>
-              <AppText language={language} style={styles.subjectScore}>
-                {subject.score}/20
-              </AppText>
-            </View>
-          ))}
+          {data.subjects.length ? (
+            data.subjects.slice(0, 4).map((subject) => (
+              <View key={subject.name} style={styles.subject}>
+                <AppText language={language} style={styles.subjectName}>
+                  {subjectCopy(subject.name, language)}
+                </AppText>
+                <AppText language={language} style={styles.subjectScore}>
+                  {subject.score}/20
+                </AppText>
+              </View>
+            ))
+          ) : (
+            <AppText language={language} style={[styles.supportingText, { color: palette.muted }]}>
+              {language === "fr" ? "Aucune note enregistrée." : language === "ar" ? "لم تُحفظ أي نقاط بعد." : "No grades saved yet."}
+            </AppText>
+          )}
         </Card>
       </View>
 
@@ -290,11 +212,6 @@ export default function HomeScreen() {
           {translate(language, "assistant")}
         </ActionButton>
       </View>
-      {source === "demo" ? (
-        <AppText language={language} style={[styles.demoNote, { color: palette.muted }]}>
-          {language === "fr" ? "Données de démonstration." : language === "ar" ? "بيانات تجريبية." : "Demo data."}
-        </AppText>
-      ) : null}
     </Screen>
   );
 }
@@ -366,58 +283,6 @@ const styles = StyleSheet.create({
   statFill: {
     height: "100%",
     borderRadius: 9,
-  },
-  chart: {
-    position: "relative",
-    height: 118,
-    overflow: "hidden",
-  },
-  chartGridline: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    height: StyleSheet.hairlineWidth,
-  },
-  chartLine: {
-    position: "absolute",
-    height: 2,
-    transformOrigin: "center",
-  },
-  chartPoint: {
-    position: "absolute",
-    width: 8,
-    height: 8,
-    borderWidth: 1,
-    borderRadius: 4,
-  },
-  chartLabels: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 6,
-  },
-  chartLabel: {
-    fontSize: 9,
-  },
-  legend: {
-    flexDirection: "row",
-    gap: 14,
-    marginTop: 10,
-  },
-  legendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  legendDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 2,
-  },
-  legendText: {
-    fontSize: 9,
-  },
-  demoNote: {
-    fontSize: 10,
   },
   section: {
     gap: 12,

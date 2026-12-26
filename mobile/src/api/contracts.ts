@@ -16,14 +16,10 @@ export interface DashboardData {
   profileCompletion: number;
   average: number;
   discoveredCareers: number;
+  favoritesCount: number;
   interests: { name: string; score: number }[];
   subjects: { name: string; score: number; trend: number }[];
   careers: Career[];
-}
-
-export interface DashboardResult {
-  data: DashboardData;
-  source: "api" | "demo";
 }
 
 export interface SchoolReportAsset {

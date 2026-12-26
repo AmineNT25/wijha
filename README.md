@@ -37,6 +37,11 @@ redirecting to the app. After verification, the callback sends the user to
 on the production domain; emails already sent keep their original redirect and
 must be resent after changing configuration.
 
+Set `NEXT_PUBLIC_API_BASE_URL` in the Vercel production environment to the
+HTTPS origin of the deployed FastAPI backend. Authenticated dashboards require
+this API and never fall back to shared demo data; the seeded example is only
+available at `/demo`.
+
 Configure the backend separately in `backend/.env`:
 
 ```text
@@ -53,11 +58,11 @@ backend; asymmetric JWKS verification is used automatically otherwise.
 
 The backend schema is tracked in `supabase/migrations`. Link the CLI to the
 existing project and apply pending migrations (this project uses ref
-`kmzyhlgxunlkvgakmaew`):
+`paammgahoiiydexvtizf`):
 
 ```powershell
 npx supabase login
-npx supabase link --project-ref kmzyhlgxunlkvgakmaew
+npx supabase link --project-ref paammgahoiiydexvtizf
 npx supabase db push
 ```
 

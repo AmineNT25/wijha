@@ -1,0 +1,111 @@
+"""Route /assistant/chat : proxy du backend vers le service IA.
+
+L'appel HTTP sortant (httpx.post vers le service LLM) est simulé, de sorte
+qu'aucun service IA ni Ollama n'est requis. On couvre le chemin nominal, le
+repli (fallback) et les erreurs réseau (504/503/502).
+"""
+import httpx
+import pytest
+
+import assistant_router
+
+
+class FauxReponse:
+    def __init__(self, payload, erreur_json=False):
+        self._payload = payload
+        self._erreur_json = erreur_json
+        self.status_code = 200
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        if self._erreur_json:
+            raise ValueError("JSON invalide")
+        return self._payload
+
+
+def _patch_post(monkeypatch, fake):
+    monkeypatch.setenv("LLM_API_BASE_URL", "http://llm.test")
+    monkeypatch.setattr(assistant_router.httpx, "post", fake)
+
+
+def test_chat_chemin_ia(client, monkeypatch):
+    def fake_post(url, **kwargs):
+        assert url == "http://llm.test/chat"
+        # Le backend transmet bien question + profil construit.
+        assert kwargs["json"]["question"] == "Quelle filière choisir ?"
+        assert kwargs["json"]["profil"]["prenom"] == "Amina"
+        return FauxReponse({"reponse": "Voici des pistes.", "secours": False})
+
+    _patch_post(monkeypatch, fake_post)
+
+    reponse = client.post(
+        "/assistant/chat",
+        json={"message": "Quelle filière choisir ?", "language": "fr"},
+    )
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    assert corps["mode"] == "ai"
+    assert corps["reply"] == "Voici des pistes."
+
+    # L'échange est persisté et relisible via l'historique.
+    historique = client.get("/assistant/history").json()
+    roles = [(m["role"], m["content"]) for m in historique]
+    assert ("user", "Quelle filière choisir ?") in roles
+    assert ("assistant", "Voici des pistes.") in roles
+
+
+def test_chat_mode_fallback_depuis_le_service_ia(client, monkeypatch):
+    _patch_post(
+        monkeypatch,
+        lambda url, **kwargs: FauxReponse({"reponse": "Repli IA.", "secours": True}),
+    )
+    reponse = client.post("/assistant/chat", json={"message": "Bonjour", "language": "fr"})
+    assert reponse.status_code == 200
+    assert reponse.json()["mode"] == "fallback"
+
+
+def test_chat_sans_service_configure(client, monkeypatch):
+    # Pas de LLM_API_BASE_URL -> message de repli localisé, mode fallback.
+    monkeypatch.delenv("LLM_API_BASE_URL", raising=False)
+    reponse = client.post("/assistant/chat", json={"message": "Salam", "language": "ar"})
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    assert corps["mode"] == "fallback"
+    assert "الذكاء الاصطناعي" in corps["reply"]
+
+
+def test_chat_timeout_renvoie_504(client, monkeypatch):
+    def timeout(url, **kwargs):
+        raise httpx.TimeoutException("trop long")
+
+    _patch_post(monkeypatch, timeout)
+    reponse = client.post("/assistant/chat", json={"message": "Bonjour"})
+    assert reponse.status_code == 504
+
+
+def test_chat_erreur_reseau_renvoie_503(client, monkeypatch):
+    def erreur(url, **kwargs):
+        raise httpx.ConnectError("service indisponible")
+
+    _patch_post(monkeypatch, erreur)
+    reponse = client.post("/assistant/chat", json={"message": "Bonjour"})
+    assert reponse.status_code == 503
+
+
+def test_chat_json_invalide_renvoie_502(client, monkeypatch):
+    _patch_post(monkeypatch, lambda url, **kwargs: FauxReponse(None, erreur_json=True))
+    reponse = client.post("/assistant/chat", json={"message": "Bonjour"})
+    assert reponse.status_code == 502
+
+
+def test_chat_reponse_vide_renvoie_502(client, monkeypatch):
+    _patch_post(monkeypatch, lambda url, **kwargs: FauxReponse({"reponse": "   "}))
+    reponse = client.post("/assistant/chat", json={"message": "Bonjour"})
+    assert reponse.status_code == 502
+
+
+def test_chat_message_vide_rejete_par_validation(client):
+    reponse = client.post("/assistant/chat", json={"message": "", "language": "fr"})
+    assert reponse.status_code == 422

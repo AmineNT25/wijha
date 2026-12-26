@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState } from "react";
 import {
   arabicInterests,
   careerLabel,
@@ -8,130 +8,162 @@ import {
   subjectLabel,
 } from "@/data/spacesCopy";
 import type { DashboardData, Language } from "@/types/career";
+import type { DemoInterest, DemoSession, DemoSnapshot } from "@/types/demo";
+import { DemoCohortPanel } from "@/components/demo/DemoCohortPanel";
+import { DemoConfirmDialog, DemoModal } from "@/components/demo/DemoModal";
+
+interface DemoDashboardActions {
+  snapshot: DemoSnapshot;
+  session: DemoSession | null;
+  selectedStudentId: string;
+  onSelectStudent: (id: string) => void;
+  busy: boolean;
+  onCreateStudent: (payload: Record<string, unknown>) => Promise<boolean>;
+  onUpdateStudent: (id: string, payload: Record<string, unknown>) => Promise<boolean>;
+  onDeleteStudent: (id: string) => Promise<boolean>;
+  onCreateSchool: (payload: Record<string, unknown>) => Promise<boolean>;
+  onUpdateSchool: (id: string, payload: Record<string, unknown>) => Promise<boolean>;
+  onDeleteSchool: (id: string) => Promise<boolean>;
+  onCreateInterest: (payload: Record<string, unknown>) => Promise<boolean>;
+  onUpdateInterest: (id: string, payload: Record<string, unknown>) => Promise<boolean>;
+  onDeleteInterest: (id: string) => Promise<boolean>;
+}
 
 interface ChildParentDashboardProps {
   data: DashboardData;
+  demoMode?: boolean;
+  demo?: DemoDashboardActions;
   language: Language;
   onNavigate: (page: "bulletins" | "careers" | "goals" | "assistant") => void;
 }
 
-const skillScores = [
-  { fr: "Analyse", en: "Analysis", ar: "التحليل", score: 78 },
-  { fr: "Créativité", en: "Creativity", ar: "الإبداع", score: 64 },
-  { fr: "Communication", en: "Communication", ar: "التواصل", score: 70 },
-  { fr: "Logique", en: "Logic", ar: "المنطق", score: 85 },
-  { fr: "Équipe", en: "Teamwork", ar: "العمل الجماعي", score: 72 },
-];
+const chartX = (index: number, count: number) => {
+  if (count <= 1) return 304;
+  return 56 + (index / (count - 1)) * 496;
+};
+const chartY = (value: number) => 157 - Math.max(0, Math.min(20, value)) * 6.6;
 
-const studyMinutes = [
-  { day: { fr: "Lun.", en: "Mon", ar: "الإثنين" }, minutes: 25 },
-  { day: { fr: "Mar.", en: "Tue", ar: "الثلاثاء" }, minutes: 40 },
-  { day: { fr: "Mer.", en: "Wed", ar: "الأربعاء" }, minutes: 15 },
-  { day: { fr: "Jeu.", en: "Thu", ar: "الخميس" }, minutes: 50 },
-  { day: { fr: "Ven.", en: "Fri", ar: "الجمعة" }, minutes: 35 },
-  { day: { fr: "Sam.", en: "Sat", ar: "السبت" }, minutes: 60 },
-  { day: { fr: "Dim.", en: "Sun", ar: "الأحد" }, minutes: 20 },
-];
+function DynamicSubjectComparisonChart({
+  language,
+  studentSubjects,
+  cohortSubjects,
+}: {
+  language: Language;
+  studentSubjects: { name: string; score: number }[];
+  cohortSubjects: Map<string, number>;
+}) {
+  if (!studentSubjects.length) {
+    return (
+      <p className="empty-state">
+        {localized(
+          language,
+          "Ajoutez une note dans l’onglet Bulletins pour afficher le graphique.",
+          "Add a grade in School reports to render this chart.",
+          "أضف نقطة في كشوف النقط لعرض هذا المخطط.",
+        )}
+      </p>
+    );
+  }
 
-const averageHistory = [12.4, 13.2, 13.1, 14.2, 14.8, 15.6];
-const classHistory = [12, 12.7, 12.9, 13.2, 13.4, 13.4];
-const chartLabels = [
-  { fr: "Sept.", en: "Sep", ar: "شتنبر" },
-  { fr: "Nov.", en: "Nov", ar: "نونبر" },
-  { fr: "Janv.", en: "Jan", ar: "يناير" },
-  { fr: "Mars", en: "Mar", ar: "مارس" },
-  { fr: "Avr.", en: "Apr", ar: "أبريل" },
-  { fr: "Juin", en: "Jun", ar: "يونيو" },
-];
-const chartX = (index: number) => 52 + index * 101;
-const chartY = (value: number) => 157 - (value - 10) * 13.2;
-const pointString = (values: number[]) =>
-  values.map((value, index) => `${chartX(index)},${chartY(value)}`).join(" ");
-
-function AverageChart({ language }: { language: Language }) {
-  const learnerPoints = pointString(averageHistory);
-  const classPoints = pointString(classHistory);
-  const learnerArea = `${chartX(0)},157 ${learnerPoints} ${chartX(5)},157`;
+  const points = studentSubjects
+    .map((s, idx) => `${chartX(idx, studentSubjects.length)},${chartY(s.score)}`)
+    .join(" ");
+  const cohortPoints = studentSubjects
+    .map(
+      (s, idx) =>
+        `${chartX(idx, studentSubjects.length)},${chartY(cohortSubjects.get(s.name) ?? s.score)}`,
+    )
+    .join(" ");
+  const area = `${chartX(0, studentSubjects.length)},157 ${points} ${chartX(studentSubjects.length - 1, studentSubjects.length)},157`;
 
   return (
-    <svg
-      aria-label={localized(
-        language,
-        "Courbe de la moyenne de l’élève et de la moyenne de classe",
-        "Student and class average trend chart",
-        "مخطط تطور معدل التلميذ ومعدل القسم",
-      )}
-      className="average-chart"
-      role="img"
-      preserveAspectRatio="none"
-      viewBox="0 0 606 190"
-    >
-      <defs>
-        <linearGradient id="average-area" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#0e1e4a" stopOpacity=".14" />
-          <stop offset="100%" stopColor="#0e1e4a" stopOpacity=".015" />
-        </linearGradient>
-      </defs>
-      {[25, 91, 157].map((y, index) => (
-        <g key={y}>
-          <line className="chart-gridline" x1="48" x2="560" y1={y} y2={y} />
-          <text className="chart-axis-label" x="16" y={y + 3}>
-            {[20, 15, 10][index]}
-          </text>
-        </g>
-      ))}
-      <polygon fill="url(#average-area)" points={learnerArea} />
-      <polyline
-        className="chart-line-class"
-        points={classPoints}
-        fill="none"
-      />
-      <polyline
-        className="chart-line-student"
-        points={learnerPoints}
-        fill="none"
-      />
-      {averageHistory.map((value, index) => (
-        <circle
-          className="chart-point"
-          cx={chartX(index)}
-          cy={chartY(value)}
-          key={chartLabels[index].en}
-          r="4.5"
-        />
-      ))}
-      {chartLabels.map((label, index) => (
-        <text
-          className="chart-month-label"
-          key={label.en}
-          textAnchor="middle"
-          x={chartX(index)}
-          y="179"
-        >
-          {label[language]}
-        </text>
-      ))}
-    </svg>
+    <>
+      <svg
+        aria-label={localized(
+          language,
+          "Notes de l’élève comparées à la moyenne de la cohorte",
+          "Student grades compared with cohort average",
+          "نقط التلميذ مقارنة بمعدل المجموعة",
+        )}
+        className="average-chart"
+        preserveAspectRatio="none"
+        role="img"
+        viewBox="0 0 606 190"
+      >
+        <defs>
+          <linearGradient id="average-area" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#0e1e4a" stopOpacity=".14" />
+            <stop offset="100%" stopColor="#0e1e4a" stopOpacity=".015" />
+          </linearGradient>
+        </defs>
+        {[25, 91, 157].map((y, index) => (
+          <g key={y}>
+            <line className="chart-gridline" x1="48" x2="560" y1={y} y2={y} />
+            <text className="chart-axis-label" x="16" y={y + 3}>
+              {[20, 10, 0][index]}
+            </text>
+          </g>
+        ))}
+        {studentSubjects.length > 1 ? (
+          <>
+            <polygon fill="url(#average-area)" points={area} />
+            <polyline className="chart-line-class" fill="none" points={cohortPoints} />
+            <polyline className="chart-line-student" fill="none" points={points} />
+          </>
+        ) : null}
+        {studentSubjects.map((s, index) => (
+          <g key={s.name}>
+            <circle
+              className="chart-point"
+              cx={chartX(index, studentSubjects.length)}
+              cy={chartY(s.score)}
+              r="4.5"
+            />
+            <text
+              className="chart-month-label"
+              textAnchor="middle"
+              x={chartX(index, studentSubjects.length)}
+              y="179"
+            >
+              {subjectLabel(s.name, language).slice(0, 10)}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <div className="chart-legend">
+        <span>
+          <i className="legend-student" />
+          {localized(language, "Notes de l’élève", "Student scores", "نقط التلميذ")}
+        </span>
+        <span>
+          <i className="legend-class" />
+          {localized(language, "Moyenne cohorte démo", "Cohort average", "معدل المجموعة")}
+        </span>
+      </div>
+    </>
   );
 }
 
 export function ChildParentDashboard({
   data,
+  demoMode = false,
+  demo,
   language,
   onNavigate,
 }: ChildParentDashboardProps) {
+  const [interestModal, setInterestModal] = useState<{
+    mode: "create" | "edit";
+    target?: DemoInterest;
+  } | null>(null);
+  const [deleteInterestTarget, setDeleteInterestTarget] = useState<DemoInterest | null>(null);
+  const [interestCategory, setInterestCategory] = useState("");
+  const [interestScore, setInterestScore] = useState("75");
+
   const topCareer = data.careers[0];
-  const interests = data.interests.length
-    ? data.interests.slice(0, 4)
-    : [
-        { name: "Sciences & environnement", score: 40 },
-        { name: "Technologie", score: 30 },
-        { name: "Arts", score: 15 },
-        { name: "Social", score: 15 },
-      ];
+  const interests = data.interests.slice(0, 6);
   const totalInterestScore =
     interests.reduce((total, interest) => total + interest.score, 0) || 1;
-  const colors = ["#102251", "#c8e028", "#f47920", "#8d94b2"];
+  const colors = ["#102251", "#c8e028", "#f47920", "#8d94b2", "#28447D", "#6E7D18"];
   const interestGradient = interests
     .map((interest, index) => {
       const start =
@@ -144,6 +176,84 @@ export function ChildParentDashboard({
       return `${colors[index % colors.length]} ${start}% ${end}%`;
     })
     .join(", ");
+
+  const studentGoals = useMemo(() => {
+    if (!demo) return [];
+    return demo.snapshot.goals.filter(
+      (g) => g.studentId === demo.selectedStudentId,
+    );
+  }, [demo]);
+  const completedGoalsCount = studentGoals.filter((g) => g.progress >= 100).length;
+  const totalGoalsCount = studentGoals.length;
+  const goalsPct = totalGoalsCount
+    ? Math.round((completedGoalsCount / totalGoalsCount) * 100)
+    : 0;
+
+  const totalCatalogCareers = demo?.snapshot.careers.length ?? data.careers.length;
+  const exploredPct = totalCatalogCareers
+    ? Math.min(100, Math.round((data.discoveredCareers / totalCatalogCareers) * 100))
+    : 0;
+
+  const cohortSubjectAverages = useMemo(() => {
+    const map = new Map<string, { sum: number; count: number }>();
+    if (!demo) return new Map<string, number>();
+    for (const row of demo.snapshot.subjects) {
+      const entry = map.get(row.subject) ?? { sum: 0, count: 0 };
+      entry.sum += (row.score / (row.maxScore || 20)) * 20;
+      entry.count += 1;
+      map.set(row.subject, entry);
+    }
+    const result = new Map<string, number>();
+    for (const [k, v] of map.entries()) {
+      result.set(k, Math.round((v.sum / v.count) * 10) / 10);
+    }
+    return result;
+  }, [demo]);
+
+  const studentInterestRows = useMemo(() => {
+    if (!demo) return [];
+    return demo.snapshot.interests.filter(
+      (i) => i.studentId === demo.selectedStudentId,
+    );
+  }, [demo]);
+
+  const avgDelta = useMemo(() => {
+    if (!data.subjects.length) return 0;
+    const avgTrend =
+      data.subjects.reduce((sum, s) => sum + s.trend, 0) / data.subjects.length;
+    return Math.round(avgTrend * 10) / 10;
+  }, [data.subjects]);
+
+  const canWrite = Boolean(demo?.session);
+
+  const openCreateInterest = () => {
+    setInterestCategory("");
+    setInterestScore("75");
+    setInterestModal({ mode: "create" });
+  };
+
+  const openEditInterest = (item: DemoInterest) => {
+    setInterestCategory(item.category);
+    setInterestScore(String(item.score));
+    setInterestModal({ mode: "edit", target: item });
+  };
+
+  const submitInterest = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!demo) return;
+    const payload = {
+      studentId: demo.selectedStudentId,
+      category: interestCategory.trim(),
+      score: Number(interestScore),
+    };
+    const ok =
+      interestModal?.mode === "edit" && interestModal.target
+        ? await demo.onUpdateInterest(interestModal.target.id, payload)
+        : await demo.onCreateInterest(payload);
+    if (ok) setInterestModal(null);
+  };
+
+  const topInterest = data.interests[0];
 
   return (
     <>
@@ -167,7 +277,9 @@ export function ChildParentDashboard({
           onClick={() => onNavigate("bulletins")}
           type="button"
         >
-          {localized(language, "Importer un bulletin", "Upload a report", "رفع كشف النقط")}
+          {demoMode
+            ? localized(language, "Gérer les notes", "Manage grades", "إدارة النقط")
+            : localized(language, "Importer un bulletin", "Upload a report", "رفع كشف النقط")}
         </button>
       </section>
 
@@ -182,94 +294,242 @@ export function ChildParentDashboard({
       >
         <article className="stat-card">
           <h2>{localized(language, "Moyenne générale", "Overall average", "المعدل العام")}</h2>
-          <strong>{data.average.toLocaleString(language, { maximumFractionDigits: 1 })} / 20</strong>
-          <p>+0,8 {localized(language, "depuis le dernier trimestre", "since last term", "منذ الدورة الماضية")}</p>
-          <div className="stat-track"><span style={{ width: `${Math.min(data.average * 5, 100)}%` }} /></div>
+          <strong>
+            {data.average.toLocaleString(language, { maximumFractionDigits: 1 })} / 20
+          </strong>
+          <p>
+            {data.subjects.length
+              ? `${avgDelta >= 0 ? "+" : ""}${avgDelta.toLocaleString(language, { maximumFractionDigits: 1 })} ${localized(language, "tendance moyenne", "average trend", "متوسط التطور")}`
+              : localized(language, "Aucune note enregistrée", "No grades recorded yet", "لا توجد نقط بعد")}
+          </p>
+          <div className="stat-track">
+            <span style={{ width: `${Math.min(data.average * 5, 100)}%` }} />
+          </div>
         </article>
         <article className="stat-card">
           <h2>{localized(language, "Carrières explorées", "Careers explored", "المهن المستكشفة")}</h2>
-          <strong>{data.discoveredCareers} {localized(language, "métiers", "careers", "مهنة")}</strong>
-          <p>4 {localized(language, "ajoutées aux favoris", "added to favorites", "مضافة إلى المفضلة")}</p>
-          <div className="stat-track"><span style={{ width: "72%" }} /></div>
+          <strong>
+            {data.discoveredCareers} {localized(language, "métiers", "careers", "مهنة")}
+          </strong>
+          <p>
+            {data.favoritesCount}{" "}
+            {localized(language, "ajoutées aux favoris", "added to favorites", "مضافة إلى المفضلة")}
+          </p>
+          <div className="stat-track">
+            <span style={{ width: `${exploredPct}%` }} />
+          </div>
         </article>
         <article className="stat-card">
           <h2>{localized(language, "Meilleure compatibilité", "Best match", "أفضل توافق")}</h2>
           <strong>{topCareer?.match ?? 0} %</strong>
           <p>{topCareer ? careerLabel(topCareer, language).title : "—"}</p>
-          <div className="stat-track"><span style={{ width: `${topCareer?.match ?? 0}%` }} /></div>
+          <div className="stat-track">
+            <span style={{ width: `${topCareer?.match ?? 0}%` }} />
+          </div>
         </article>
         <article className="stat-card">
           <h2>{localized(language, "Objectifs atteints", "Goals completed", "الأهداف المكتملة")}</h2>
-          <strong>5 / 8</strong>
-          <p>3 {localized(language, "restent à terminer", "still to complete", "متبقية")}</p>
-          <div className="stat-track goal-track"><span style={{ width: "62.5%" }} /></div>
+          <strong>
+            {demoMode
+              ? `${completedGoalsCount} / ${totalGoalsCount}`
+              : "—"}
+          </strong>
+          <p>
+            {demoMode
+              ? totalGoalsCount - completedGoalsCount > 0
+                ? `${totalGoalsCount - completedGoalsCount} ${localized(language, "restent à terminer", "still to complete", "متبقية")}`
+                : localized(language, "Tous terminés ou aucun objectif", "All completed or none yet", "مكتملة أو لا توجد أهداف")
+              : localized(language, "Aucun objectif enregistré", "No goals saved yet", "لا توجد أهداف محفوظة بعد")}
+          </p>
+          <div className="stat-track goal-track">
+            <span style={{ width: `${demoMode ? goalsPct : 0}%` }} />
+          </div>
         </article>
       </section>
 
       <div className="insights-grid">
         <section className="panel trend-panel">
           <header className="design-panel-heading">
-            <h2>{localized(language, "Évolution de la moyenne", "Average progress", "تطور المعدل")}</h2>
-            <p>{localized(language, "Ta moyenne comparée à celle de la classe, sur l’année", "Your average compared with the class over the year", "معدلك مقارنة بمعدل القسم خلال السنة")}</p>
+            <h2>
+              {localized(
+                language,
+                "Comparaison des résultats",
+                "Grades vs cohort average",
+                "مقارنة النقط بمعدل المجموعة",
+              )}
+            </h2>
+            <p>
+              {localized(
+                language,
+                "Calculé en direct à partir des matières enregistrées",
+                "Calculated live from saved subject results",
+                "محسوب مباشرة من النقط المحفوظة",
+              )}
+            </p>
           </header>
-          <AverageChart language={language} />
-          <div className="chart-legend">
-            <span><i className="legend-student" />{localized(language, "Ta moyenne", "Your average", "معدلك")}</span>
-            <span><i className="legend-class" />{localized(language, "Moyenne de la classe", "Class average", "معدل القسم")}</span>
-          </div>
+          {demoMode ? (
+            <DynamicSubjectComparisonChart
+              cohortSubjects={cohortSubjectAverages}
+              language={language}
+              studentSubjects={data.subjects}
+            />
+          ) : (
+            <p className="empty-state">
+              {localized(
+                language,
+                "L’historique des moyennes apparaîtra quand des bulletins seront enregistrés.",
+                "Grade history will appear when school reports are saved.",
+                "سيظهر سجل المعدلات بعد حفظ كشوف النقط.",
+              )}
+            </p>
+          )}
         </section>
 
         <section className="panel interest-chart-panel">
-          <header className="design-panel-heading">
-            <h2>{localized(language, "Centres d’intérêt", "Interests", "الاهتمامات")}</h2>
-            <p>{localized(language, "Répartition issue de ton questionnaire", "Based on your questionnaire", "حسب إجاباتك على الاستبيان")}</p>
+          <header className="design-panel-heading demo-panel-head-row">
+            <div>
+              <h2>{localized(language, "Centres d’intérêt", "Interests", "الاهتمامات")}</h2>
+              <p>
+                {localized(
+                  language,
+                  "Répartition dynamique de l’élève actif",
+                  "Dynamic distribution for the active student",
+                  "توزيع ديناميكي للتلميذ النشط",
+                )}
+              </p>
+            </div>
+            {demoMode && canWrite ? (
+              <button
+                className="demo-mini-btn"
+                disabled={demo?.busy}
+                onClick={openCreateInterest}
+                type="button"
+              >
+                + {localized(language, "Ajouter", "Add", "إضافة")}
+              </button>
+            ) : null}
           </header>
           <div className="interest-chart-content">
-            <div className="interest-donut" role="img" aria-label={localized(language, "Répartition des centres d’intérêt", "Interest distribution", "توزيع الاهتمامات")} style={{ background: `conic-gradient(${interestGradient})` }}>
-              <span><strong>{interests.length}</strong>{localized(language, "domaines", "areas", "مجالات")}</span>
-            </div>
-            <ul className="interest-legend">
-              {interests.map((interest, index) => (
-                <li key={interest.name}>
-                  <i style={{ backgroundColor: colors[index % colors.length] }} />
-                  <span>{language === "ar" ? arabicInterests[interest.name] ?? interest.name : interest.name}</span>
-                  <b>{Math.round((interest.score / totalInterestScore) * 100)}%</b>
-                </li>
-              ))}
-            </ul>
+            {interests.length ? (
+              <>
+                <div
+                  aria-label={localized(language, "Répartition des centres d’intérêt", "Interest distribution", "توزيع الاهتمامات")}
+                  className="interest-donut"
+                  role="img"
+                  style={{ background: `conic-gradient(${interestGradient})` }}
+                >
+                  <span>
+                    <strong>{interests.length}</strong>
+                    {localized(language, "domaines", "areas", "مجالات")}
+                  </span>
+                </div>
+                <ul className="interest-legend">
+                  {interests.map((interest, index) => {
+                    const row = studentInterestRows.find(
+                      (r) => r.category === interest.name,
+                    );
+                    return (
+                      <li key={interest.name}>
+                        <i style={{ backgroundColor: colors[index % colors.length] }} />
+                        <span>
+                          {language === "ar"
+                            ? arabicInterests[interest.name] ?? interest.name
+                            : interest.name}
+                        </span>
+                        <b>{Math.round((interest.score / totalInterestScore) * 100)}%</b>
+                        {demoMode && canWrite && row ? (
+                          <span className="demo-inline-mini">
+                            <button
+                              aria-label={`Edit ${row.category}`}
+                              className="demo-micro-btn"
+                              onClick={() => openEditInterest(row)}
+                              type="button"
+                            >
+                              ✎
+                            </button>
+                            <button
+                              aria-label={`Delete ${row.category}`}
+                              className="demo-micro-btn danger"
+                              onClick={() => setDeleteInterestTarget(row)}
+                              type="button"
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            ) : (
+              <p className="empty-state">
+                {localized(
+                  language,
+                  "Aucun centre d’intérêt enregistré.",
+                  "No interests saved yet.",
+                  "لم تُحفظ أي اهتمامات بعد.",
+                )}
+              </p>
+            )}
           </div>
         </section>
 
         <section className="panel subject-panel">
           <header className="design-panel-heading">
             <h2>{localized(language, "Notes par matière", "Grades by subject", "النقط حسب المادة")}</h2>
-            <p>{localized(language, "Dernier trimestre, sur 20", "Latest term, out of 20", "الدورة الأخيرة، من 20")}</p>
+            <p>{localized(language, "Dernières notes, sur 20", "Latest saved grades, out of 20", "أحدث النقط، من 20")}</p>
           </header>
           <div className="design-subject-list">
             {data.subjects.slice(0, 6).map((subject) => (
               <div className="design-subject-row" key={subject.name}>
                 <span>{subjectLabel(subject.name, language)}</span>
-                <div className="subject-track"><span style={{ width: `${subject.score * 5}%` }} /></div>
+                <div className="subject-track">
+                  <span style={{ width: `${Math.min(100, subject.score * 5)}%` }} />
+                </div>
                 <b>{subject.score}</b>
               </div>
             ))}
+            {data.subjects.length === 0 ? (
+              <p className="empty-state">
+                {localized(language, "Aucune note.", "No grades yet.", "لا توجد نقط بعد.")}
+              </p>
+            ) : null}
           </div>
         </section>
 
         <section className="panel skills-panel">
           <header className="design-panel-heading">
-            <h2>{localized(language, "Compétences", "Skills", "المهارات")}</h2>
-            <p>{localized(language, "Score sur 100, selon tes réponses", "Score out of 100, based on your answers", "النتيجة من 100 حسب إجاباتك")}</p>
+            <h2>{localized(language, "Progression des objectifs", "Goal progress", "تقدم الأهداف")}</h2>
+            <p>{localized(language, "Objectifs de l’élève actif (%)", "Active student goals (%)", "أهداف التلميذ النشط (%)")}</p>
           </header>
-          <div className="skill-bars">
-            {skillScores.map((skill) => (
-              <div className="skill-bar" key={skill.en}>
-                <b>{skill.score}</b>
-                <span style={{ height: `${skill.score}%` }} />
-                <small>{skill[language]}</small>
-              </div>
-            ))}
-          </div>
+          {demoMode && studentGoals.length ? (
+            <div className="skill-bars">
+              {studentGoals.slice(0, 5).map((goal) => (
+                <div className="skill-bar" key={goal.id}>
+                  <b>{goal.progress}</b>
+                  <span style={{ height: `${Math.max(8, goal.progress)}%` }} />
+                  <small>
+                    {(language === "ar"
+                      ? goal.titleAr
+                      : language === "en"
+                        ? goal.titleEn
+                        : goal.titleFr
+                    ).slice(0, 12)}
+                  </small>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="empty-state">
+              {localized(
+                language,
+                "Ajoutez des objectifs pour suivre la progression.",
+                "Add goals to visualize progress.",
+                "أضف أهدافاً لتتبع التقدم.",
+              )}
+            </p>
+          )}
         </section>
 
         <section className="panel recommended-panel">
@@ -282,7 +542,9 @@ export function ChildParentDashboard({
               <button key={career.id} onClick={() => onNavigate("careers")} type="button">
                 <span>{careerLabel(career, language).title}</span>
                 <b>{career.match}%</b>
-                <i><span style={{ width: `${career.match}%` }} /></i>
+                <i>
+                  <span style={{ width: `${career.match}%` }} />
+                </i>
               </button>
             ))}
           </div>
@@ -291,34 +553,25 @@ export function ChildParentDashboard({
           </button>
         </section>
 
-        <section className="panel study-panel">
-          <header className="design-panel-heading">
-            <h2>{localized(language, "Temps d’étude cette semaine", "Study time this week", "وقت الدراسة هذا الأسبوع")}</h2>
-            <p>{localized(language, "Total : 4 h 05, en minutes par jour", "Total: 4 h 05, in minutes per day", "المجموع: 4 س و5 د، بالدقائق يومياً")}</p>
-          </header>
-          <div className="study-chart">
-            {studyMinutes.map((entry) => (
-              <div className="study-bar" key={entry.day.en}>
-                <b>{entry.minutes}</b>
-                <span className={entry.day.en === "Sat" ? "highlight" : ""} style={{ height: `${(entry.minutes / 60) * 100}%` }} />
-                <small>{entry.day[language]}</small>
-              </div>
-            ))}
-          </div>
-        </section>
-
         <section className="panel assistant-tip-panel">
           <header className="design-panel-heading">
             <h2>{localized(language, "Conseil de l’assistant", "A note from your guide", "نصيحة من المساعد")}</h2>
-            <p>{localized(language, "Basé sur tes notes et tes intérêts", "Based on your grades and interests", "بناءً على نتائجك واهتماماتك")}</p>
+            <p>{localized(language, "Calculé à partir des données actuelles", "Computed from live profile data", "محسوبة من البيانات الحالية")}</p>
           </header>
           <p className="assistant-tip">
-            {localized(
-              language,
-              "Tes résultats en mathématiques et en logique sont un point fort. Explore des parcours liés à l’informatique ou aux données.",
-              "Your results in mathematics and logic are a strength. Explore pathways in computing or data.",
-              "نتائجك في الرياضيات والمنطق من نقاط قوتك. استكشف مسارات مرتبطة بالمعلوميات والبيانات.",
-            )}
+            {topCareer
+              ? localized(
+                  language,
+                  `Moyenne actuelle : ${data.average}/20. Votre intérêt principal (${topInterest?.name ?? "—"}) correspond bien à la piste « ${careerLabel(topCareer, language).title} » (${topCareer.match}%).`,
+                  `Current average: ${data.average}/20. Your top interest (${topInterest?.name ?? "—"}) aligns well with "${careerLabel(topCareer, language).title}" (${topCareer.match}% match).`,
+                  `المعدل الحالي: ${data.average}/20. اهتمامك الأبرز (${topInterest?.name ?? "—"}) يناسب مسار "${careerLabel(topCareer, language).title}" (${topCareer.match}%).`,
+                )
+              : localized(
+                  language,
+                  "Discute avec l’assistant pour explorer tes pistes.",
+                  "Chat with the assistant to explore possible pathways.",
+                  "تحدث مع المساعد لاستكشاف المسارات الممكنة.",
+                )}
           </p>
           <button className="secondary-button" onClick={() => onNavigate("assistant")} type="button">
             {localized(language, "Poser une question", "Ask a question", "اطرح سؤالاً")}
@@ -326,9 +579,89 @@ export function ChildParentDashboard({
         </section>
       </div>
 
-      <p className="demo-caption">
-        {localized(language, "Données de démonstration. Les graphiques et objectifs sont des exemples.", "Demo data. Charts and goals are examples.", "بيانات تجريبية. الرسوم والأهداف أمثلة توضيحية.")}
-      </p>
+      {demoMode && demo ? (
+        <DemoCohortPanel
+          busy={demo.busy}
+          language={language}
+          onCreateSchool={demo.onCreateSchool}
+          onCreateStudent={demo.onCreateStudent}
+          onDeleteSchool={demo.onDeleteSchool}
+          onDeleteStudent={demo.onDeleteStudent}
+          onSelectStudent={demo.onSelectStudent}
+          onUpdateSchool={demo.onUpdateSchool}
+          onUpdateStudent={demo.onUpdateStudent}
+          selectedStudentId={demo.selectedStudentId}
+          session={demo.session}
+          snapshot={demo.snapshot}
+        />
+      ) : null}
+
+      {demoMode && demo ? (
+        <>
+          <DemoModal
+            language={language}
+            onClose={() => setInterestModal(null)}
+            open={Boolean(interestModal)}
+            title={
+              interestModal?.mode === "edit"
+                ? localized(language, "Modifier le centre d’intérêt", "Edit interest", "تعديل الاهتمام")
+                : localized(language, "Ajouter un centre d’intérêt", "Add interest", "إضافة اهتمام")
+            }
+          >
+            <form className="demo-form" onSubmit={(e) => void submitInterest(e)}>
+              <label>
+                <span>{localized(language, "Domaine", "Category", "المجال")}</span>
+                <input
+                  minLength={2}
+                  onChange={(e) => setInterestCategory(e.target.value)}
+                  placeholder="Robotique & IA"
+                  required
+                  value={interestCategory}
+                />
+              </label>
+              <label>
+                <span>{localized(language, "Score (0–100)", "Score (0–100)", "النتيجة (0–100)")}</span>
+                <input
+                  max={100}
+                  min={0}
+                  onChange={(e) => setInterestScore(e.target.value)}
+                  required
+                  type="number"
+                  value={interestScore}
+                />
+              </label>
+              <div className="demo-modal-actions">
+                <button className="demo-btn-ghost" onClick={() => setInterestModal(null)} type="button">
+                  {localized(language, "Annuler", "Cancel", "إلغاء")}
+                </button>
+                <button className="primary-button" disabled={demo.busy} type="submit">
+                  {localized(language, "Enregistrer", "Save", "حفظ")}
+                </button>
+              </div>
+            </form>
+          </DemoModal>
+
+          <DemoConfirmDialog
+            busy={demo.busy}
+            confirmLabel={localized(language, "Supprimer", "Delete", "حذف")}
+            language={language}
+            message={localized(
+              language,
+              `Supprimer l’intérêt « ${deleteInterestTarget?.category ?? ""} » ?`,
+              `Delete interest "${deleteInterestTarget?.category ?? ""}"?`,
+              `هل تريد حذف الاهتمام "${deleteInterestTarget?.category ?? ""}"؟`,
+            )}
+            onClose={() => setDeleteInterestTarget(null)}
+            onConfirm={async () => {
+              if (!deleteInterestTarget) return;
+              const ok = await demo.onDeleteInterest(deleteInterestTarget.id);
+              if (ok) setDeleteInterestTarget(null);
+            }}
+            open={Boolean(deleteInterestTarget)}
+            title={localized(language, "Confirmer la suppression", "Confirm deletion", "تأكيد الحذف")}
+          />
+        </>
+      ) : null}
     </>
   );
 }

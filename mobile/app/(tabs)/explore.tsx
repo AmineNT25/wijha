@@ -31,12 +31,12 @@ export default function ExploreScreen() {
 
   const filteredCareers = useMemo(
     () =>
-      (dashboard.data?.data.careers ?? []).filter((career) =>
+      (dashboard.data?.careers ?? []).filter((career) =>
         `${careerCopy(career, language).title} ${careerCopy(career, language).category}`
           .toLocaleLowerCase()
           .includes(query.trim().toLocaleLowerCase()),
       ),
-    [dashboard.data?.data.careers, language, query],
+    [dashboard.data?.careers, language, query],
   );
 
   if (selectedCareer) {

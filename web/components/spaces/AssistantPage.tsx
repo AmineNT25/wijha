@@ -8,6 +8,12 @@ import type { Language } from "@/types/career";
 interface AssistantPageProps {
   language: Language;
   demoMode?: boolean;
+  userFirstName: string;
+  demoSummary?: {
+    average: number;
+    topInterest: string | null;
+    topCareer: string | null;
+  };
 }
 
 interface ChatMessage {
@@ -15,7 +21,12 @@ interface ChatMessage {
   text: string;
 }
 
-export function AssistantPage({ language, demoMode = false }: AssistantPageProps) {
+export function AssistantPage({
+  language,
+  demoMode = false,
+  userFirstName,
+  demoSummary,
+}: AssistantPageProps) {
   const t = spaceCopy[language];
   const [message, setMessage] = useState("");
   const [thread, setThread] = useState<ChatMessage[]>([]);
@@ -24,9 +35,9 @@ export function AssistantPage({ language, demoMode = false }: AssistantPageProps
 
   const welcomeMessage = localized(
     language,
-    "Bonjour Lina. Je peux t’aider à comprendre un métier, réfléchir à tes centres d’intérêt ou préparer une question sur tes études.",
-    "Hello Lina. I can help you understand a career, explore your interests or think about your studies.",
-    "مرحباً لينا. يمكنني مساعدتك على فهم مهنة، واستكشاف اهتماماتك، والتفكير في دراستك.",
+    `Bonjour ${userFirstName}. Je peux t’aider à comprendre un métier, réfléchir à tes centres d’intérêt ou préparer une question sur tes études.`,
+    `Hello ${userFirstName}. I can help you understand a career, explore your interests or think about your studies.`,
+    `مرحباً ${userFirstName}. يمكنني مساعدتك على فهم مهنة، واستكشاف اهتماماتك، والتفكير في دراستك.`,
   );
 
   const conversation: ChatMessage[] = [
@@ -66,9 +77,9 @@ export function AssistantPage({ language, demoMode = false }: AssistantPageProps
         ? {
             reply: localized(
               language,
-              "Merci pour ta question ! Dans cette démo, explore les métiers et leurs compatibilités. Les réponses personnalisées seront disponibles dans l’espace connecté.",
-              "Thanks for your question! In this demo, explore careers and their match scores. Personalized answers are available in the signed-in workspace.",
-              "شكراً على سؤالك! في هذا العرض يمكنك استكشاف المهن ونسب التوافق. تتوفر الإجابات الشخصية في المساحة المسجلة.",
+              `Merci pour ta question ! D’après les données en direct de ${userFirstName} (moyenne ${demoSummary?.average ?? 0}/20, intérêt principal : ${demoSummary?.topInterest ?? "—"}), la piste « ${demoSummary?.topCareer ?? "—"} » mérite d’être explorée. Les réponses IA complètes sont disponibles dans l’espace connecté.`,
+              `Thanks for your question! Based on ${userFirstName}'s live demo data (average ${demoSummary?.average ?? 0}/20, top interest: ${demoSummary?.topInterest ?? "—"}), "${demoSummary?.topCareer ?? "—"}" is a strong path to explore. Full AI replies run in the signed-in workspace.`,
+              `شكراً على سؤالك! بناءً على بيانات ${userFirstName} المباشرة (المعدل ${demoSummary?.average ?? 0}/20، أبرز اهتمام: ${demoSummary?.topInterest ?? "—"})، مسار "${demoSummary?.topCareer ?? "—"}" يستحق الاستكشاف.`,
             ),
           }
         : await careerApi.sendAssistantMessage(content, language);

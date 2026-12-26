@@ -8,6 +8,7 @@ node_modules/
 !.yarn/releases
 !.yarn/versions
 .next/
+.local-demo/
 out/
 dist/
 build/
@@ -28,6 +29,13 @@ web-build/
 
 # Vercel
 .vercel/
+
+# Python
+__pycache__/
+*.pyc
+
+# Local databases
+*.db
 
 # Miscellaneous
 .DS_Store
