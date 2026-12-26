@@ -35,6 +35,7 @@ interface ChildParentDashboardProps {
   demo?: DemoDashboardActions;
   language: Language;
   onNavigate: (page: "bulletins" | "careers" | "goals" | "assistant") => void;
+  onRefresh?: () => void | Promise<void>;
 }
 
 const chartX = (index: number, count: number) => {
@@ -150,7 +151,18 @@ export function ChildParentDashboard({
   demo,
   language,
   onNavigate,
+  onRefresh,
 }: ChildParentDashboardProps) {
+  const [refreshing, setRefreshing] = useState(false);
+  const handleRefresh = async () => {
+    if (!onRefresh || refreshing) return;
+    setRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setRefreshing(false);
+    }
+  };
   const [interestModal, setInterestModal] = useState<{
     mode: "create" | "edit";
     target?: DemoInterest;
@@ -272,15 +284,35 @@ export function ChildParentDashboard({
             )}
           </p>
         </div>
-        <button
-          className="primary-button"
-          onClick={() => onNavigate("bulletins")}
-          type="button"
-        >
-          {demoMode
-            ? localized(language, "Gérer les notes", "Manage grades", "إدارة النقط")
-            : localized(language, "Importer un bulletin", "Upload a report", "رفع كشف النقط")}
-        </button>
+        <div className="dashboard-heading-actions">
+          {!demoMode && onRefresh ? (
+            <button
+              className="secondary-button"
+              disabled={refreshing}
+              onClick={() => void handleRefresh()}
+              title={localized(
+                language,
+                "Actualiser après l’import d’un nouveau bulletin",
+                "Refresh after uploading a new report",
+                "التحديث بعد رفع كشف جديد",
+              )}
+              type="button"
+            >
+              {refreshing
+                ? localized(language, "Actualisation…", "Refreshing…", "جارٍ التحديث…")
+                : localized(language, "Actualiser", "Refresh", "تحديث")}
+            </button>
+          ) : null}
+          <button
+            className="primary-button"
+            onClick={() => onNavigate("bulletins")}
+            type="button"
+          >
+            {demoMode
+              ? localized(language, "Gérer les notes", "Manage grades", "إدارة النقط")
+              : localized(language, "Importer un bulletin", "Upload a report", "رفع كشف النقط")}
+          </button>
+        </div>
       </section>
 
       <section

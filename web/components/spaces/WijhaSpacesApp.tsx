@@ -187,6 +187,7 @@ export function WijhaSpacesApp({ demoMode = false }: { demoMode?: boolean }) {
           demoMode={demoMode}
           language={language}
           onNavigate={setPage}
+          onRefresh={demoMode ? undefined : loadDashboard}
         />
       )}
       {page === "bulletins" && (

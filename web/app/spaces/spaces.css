@@ -387,6 +387,19 @@
   border: 1px solid var(--line);
 }
 
+.dashboard-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dashboard-heading-actions .secondary-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .page-heading h1,
 .assistant-intro h1 {
   margin: 0;
