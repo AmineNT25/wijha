@@ -1,3 +1,4 @@
+import unicodedata
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
@@ -16,6 +17,44 @@ from service import get_current_user
 router = APIRouter(tags=["WIJHA Dashboard, Intérêts & Métiers"])
 
 PASSING_THRESHOLD_ON_20 = 10.0
+
+
+def _normalize_subject(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text or "")
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    return text.strip().lower()
+
+
+def _match_score(
+    career: "Career",
+    subject_avg: dict[str, float],
+    overall_avg: float,
+) -> float:
+    """Heuristic compatibility (0-100) from the student's grades.
+
+    Combines how the student performs in the career's required subjects with
+    their overall average, plus a small bonus when the average clears the
+    career's recommended minimum. Returns a sensible value even with no grades.
+    """
+    required = [
+        s.strip() for s in (career.required_subjects or "").split(",") if s.strip()
+    ]
+    matched: list[float] = []
+    for req in required:
+        req_n = _normalize_subject(req)
+        for subject_n, value in subject_avg.items():
+            if req_n and (req_n in subject_n or subject_n in req_n):
+                matched.append(value)
+                break
+
+    overall_fit = (overall_avg / 20.0) if overall_avg else 0.5
+    subject_fit = (sum(matched) / len(matched) / 20.0) if matched else overall_fit
+
+    raw = 0.65 * subject_fit + 0.35 * overall_fit
+    if overall_avg and overall_avg >= career.min_average_recommended:
+        raw += 0.05
+
+    return float(round(min(0.98, max(0.35, raw)) * 100))
 
 
 
@@ -198,6 +237,24 @@ def list_careers(
         .all()
     }
 
+    results = (
+        db.query(SchoolResult)
+        .filter(SchoolResult.user_id == current_user.id)
+        .all()
+    )
+    subject_scores: dict[str, list[float]] = {}
+    for result in results:
+        if result.max_grade and result.max_grade > 0:
+            subject_scores.setdefault(_normalize_subject(result.subject), []).append(
+                (result.grade / result.max_grade) * 20
+            )
+    subject_avg = {
+        name: sum(scores) / len(scores)
+        for name, scores in subject_scores.items()
+        if scores
+    }
+    overall_avg = _compute_average(results)[0]
+
     output: list[CareerOut] = []
     for c in careers:
         inter = interactions_map.get(c.id)
@@ -212,7 +269,7 @@ def list_careers(
                 min_average_recommended=c.min_average_recommended,
                 is_discovered=inter.is_discovered if inter else False,
                 is_favorite=inter.is_favorite if inter else False,
-                match_score=inter.match_score if inter else 0.0,
+                match_score=_match_score(c, subject_avg, overall_avg),
             )
         )
     return output
@@ -315,17 +372,8 @@ def get_frontend_dashboard(
         )
         .all()
     )
-    interactions = sorted(
-        (item for item in user_interactions if item.is_discovered),
-        key=lambda item: item.match_score,
-        reverse=True,
-    )
-    careers_by_id = {
-        career.id: career
-        for career in db.query(Career).filter(
-            Career.id.in_([item.career_id for item in interactions])
-        ).all()
-    } if interactions else {}
+    discovered_ids = {i.career_id for i in user_interactions if i.is_discovered}
+    favorite_ids = {i.career_id for i in user_interactions if i.is_favorite}
 
     subject_scores: dict[str, list[float]] = {}
     for result in results:
@@ -334,13 +382,32 @@ def get_frontend_dashboard(
                 (result.grade / result.max_grade) * 20
             )
 
+    subject_avg = {
+        _normalize_subject(name): sum(scores) / len(scores)
+        for name, scores in subject_scores.items()
+        if scores
+    }
+    overall_avg = round(
+        sum(result.grade / result.max_grade * 20 for result in results if result.max_grade > 0)
+        / max(1, sum(1 for result in results if result.max_grade > 0)),
+        2,
+    )
+    ranked_careers = sorted(
+        (
+            (_match_score(career, subject_avg, overall_avg), career)
+            for career in db.query(Career).all()
+        ),
+        key=lambda pair: pair[0],
+        reverse=True,
+    )
+
     profile = current_user.profile
     full_name = profile.full_name if profile else ""
     completion, _ = _compute_profile_completion(
         current_user,
         results_count=len(results),
         interests_count=len(interests),
-        discovered_count=len(interactions),
+        discovered_count=len(discovered_ids),
     )
     colors = ("#C8E028", "#F47920", "#4E74E8")
 
@@ -351,13 +418,9 @@ def get_frontend_dashboard(
             "age": profile.age if profile else None,
         },
         "profileCompletion": completion,
-        "average": round(
-            sum(result.grade / result.max_grade * 20 for result in results if result.max_grade > 0)
-            / max(1, sum(1 for result in results if result.max_grade > 0)),
-            2,
-        ),
-        "discoveredCareers": len(interactions),
-        "favoritesCount": sum(1 for item in user_interactions if item.is_favorite),
+        "average": overall_avg,
+        "discoveredCareers": len(discovered_ids),
+        "favoritesCount": len(favorite_ids),
         "interests": [
             {"name": interest.category, "score": interest.score}
             for interest in interests
@@ -378,13 +441,14 @@ def get_frontend_dashboard(
                 "initials": "".join(
                     word[0] for word in career.title.split()[:2]
                 ).upper(),
-                "match": interaction.match_score,
+                "match": score,
                 "studyYears": 0,
                 "description": career.description or "",
                 "longDescription": career.description or "",
                 "color": colors[index % len(colors)],
+                "isDiscovered": career.id in discovered_ids,
+                "isFavorite": career.id in favorite_ids,
             }
-            for index, interaction in enumerate(interactions)
-            if (career := careers_by_id.get(interaction.career_id)) is not None
+            for index, (score, career) in enumerate(ranked_careers)
         ],
     }

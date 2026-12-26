@@ -2,8 +2,9 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from database import engine, Base
+from database import engine, Base, SessionLocal
 import models
+from seed import seed_careers
 from routes import router as auth_router
 from dashboard_router import router as dashboard_router
 from assistant_router import compat_router as assistant_compat_router
@@ -13,6 +14,10 @@ from reports_router import router as reports_router
 
 
 Base.metadata.create_all(bind=engine)
+
+# Seed the careers catalogue once so the dashboard and Careers page have data.
+with SessionLocal() as _seed_db:
+    seed_careers(_seed_db)
 
 app = FastAPI(title="IA_GUIDE Backend")
 
