@@ -6,7 +6,12 @@ Assets for presenting the WIJHA career-guidance app.
 
 ![WIJHA demo walkthrough](./wijha-demo-walkthrough.gif)
 
-`wijha-demo-walkthrough.gif` — a screen recording of the **live demo mode**
+Two formats are provided:
+
+- `wijha-demo-walkthrough.mp4` — H.264 video (smaller, best for slides/players).
+- `wijha-demo-walkthrough.gif` — animated GIF (inline preview above).
+
+Both are the same screen recording of the **live demo mode**
 (`/demo`), captured on the production deployment
 (https://wijha-frontend-five.vercel.app). It shows the five main screens the
 authenticated `/spaces` experience also uses:
