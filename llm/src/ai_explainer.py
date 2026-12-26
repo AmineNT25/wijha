@@ -1,9 +1,7 @@
 import json
 import re
-import urllib.request
-import urllib.error
 
-from src.config import OLLAMA_URL, OLLAMA_MODEL as MODEL, AI_TIMEOUT
+from src.gemini_client import generer_texte
 
 
 DESCRIPTIONS_INTERETS = {
@@ -135,32 +133,12 @@ def verifier_conseils(conseils):
 
 
 def appeler_ollama(prompt):
-    """Envoie une demande à Ollama et récupère sa réponse."""
-    donnees = {
-        "model": MODEL,
-        "prompt": prompt,
-        "stream": False,
-        "think": False,
-        "options": {
-            "num_predict": 1800,
-            "temperature": 0.2
-        }
-    }
+    """Envoie une demande au modèle IA (Gemini) et récupère sa réponse.
 
-    requete = urllib.request.Request(
-        OLLAMA_URL,
-        data=json.dumps(donnees).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST"
-    )
-
-    with urllib.request.urlopen(requete, timeout=AI_TIMEOUT) as reponse:
-        resultat = json.loads(reponse.read().decode("utf-8"))
-
-    if not isinstance(resultat, dict):
-        return ""
-
-    return str(resultat.get("response", "")).strip()
+    Le nom historique est conservé pour ne pas casser les appels et les
+    tests existants ; l'implémentation utilise désormais l'API Gemini.
+    """
+    return generer_texte(prompt, max_tokens=1800)
 
 
 def generer_conseils(notes, interets, resultats=None, priorites=None):
@@ -410,7 +388,7 @@ N'invente aucune information.
 
             print("\nRéponse incomplète ou format invalide. Nouvelle tentative...")
 
-        except (urllib.error.URLError, json.JSONDecodeError, TimeoutError) as erreur:
+        except Exception as erreur:
             if tentative == 1:
                 raise RuntimeError(
                     "Impossible d'obtenir une réponse valide de Qwen."
@@ -571,12 +549,7 @@ def expliquer_recommandations(notes, interets, resultats, priorites=None):
     try:
         conseils = generer_conseils(notes, interets, resultats, priorites)
         lignes.append("\n" + conseils)
-    except (
-        RuntimeError,
-        urllib.error.URLError,
-        json.JSONDecodeError,
-        TimeoutError
-    ) as erreur:
+    except Exception as erreur:
         lignes.append("\nL'IA est indisponible ou sa réponse est invalide.")
         lignes.append(str(erreur))
         lignes.append("\nCONSEILS DE SECOURS")

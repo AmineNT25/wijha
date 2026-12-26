@@ -5,3 +5,4 @@ httpx
 fastapi
 uvicorn
 python-multipart
+google-genai

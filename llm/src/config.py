@@ -14,7 +14,11 @@ load_dotenv(BASE_DIR / ".env")
 DATA_DIR = BASE_DIR / "data"
 KNOWLEDGE_DIR = DATA_DIR / "connaissances"
 
-# Configuration du modèle IA
+# Configuration du modèle IA (Google Gemini)
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+# Conservé pour compatibilité (ancien backend local Ollama, désormais inutilisé)
 OLLAMA_URL = os.getenv(
     "OLLAMA_URL",
     "http://localhost:11434/api/generate"

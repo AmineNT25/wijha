@@ -1,14 +1,7 @@
 import json
-import urllib.error
-import urllib.request
 from typing import Any
 
-from src.config import (
-    OLLAMA_URL,
-    OLLAMA_MODEL,
-    AI_TIMEOUT,
-    AI_TEMPERATURE,
-)
+from src.gemini_client import generer_texte
 from src.knowledge_base import rechercher_connaissances
 from src.conversation import ajouter_message
 from src.data_loader import charger_orientation_lycee
@@ -215,54 +208,19 @@ CONSIGNES POUR TA REPONSE :
 
 
 def appeler_qwen(prompt: str) -> str:
+    """Interroge le modèle IA (Gemini) et renvoie sa réponse.
 
-    donnees = {
-        "model": OLLAMA_MODEL,
-        "prompt": prompt,
-        "stream": False,
-        "think": False,
-        "keep_alive": "30m",
-        "options": {
-            "temperature": AI_TEMPERATURE,
-            "num_predict": 1200,
-        },
-    }
+    Le nom historique est conservé pour préserver la compatibilité ;
+    l'implémentation repose désormais sur l'API Gemini.
+    """
+    texte = generer_texte(prompt, max_tokens=1200)
 
-    requete = urllib.request.Request(
-        OLLAMA_URL,
-        data=json.dumps(donnees).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-
-    try:
-        with urllib.request.urlopen(
-            requete,
-            timeout=AI_TIMEOUT,
-        ) as reponse:
-            resultat = json.loads(
-                reponse.read().decode("utf-8")
-            )
-
-        texte = resultat.get("response", "").strip()
-
-        if not texte:
-            raise RuntimeError(
-                "Le modèle n'a retourné aucune réponse."
-            )
-
-        return texte
-
-    except urllib.error.URLError as erreur:
+    if not texte:
         raise RuntimeError(
-            "Impossible de contacter Ollama. "
-            "Vérifie qu'il est démarré et que le modèle est installé."
-        ) from erreur
+            "Le modèle n'a retourné aucune réponse."
+        )
 
-    except json.JSONDecodeError as erreur:
-        raise RuntimeError(
-            "La réponse reçue d'Ollama n'est pas un JSON valide."
-        ) from erreur
+    return texte
 
 
 def repondre(
