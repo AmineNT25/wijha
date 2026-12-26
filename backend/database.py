@@ -9,6 +9,14 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL est introuvable dans le fichier .env")
 
+# Managed Postgres providers (Railway, Heroku, etc.) expose a "postgres://" or
+# "postgresql://" URL. This project ships the psycopg (v3) driver, which
+# SQLAlchemy only selects for the "postgresql+psycopg://" scheme, so normalize it.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
