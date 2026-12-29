@@ -45,6 +45,8 @@ export function AssistantPage({
   }, []);
 
   useEffect(() => {
+    // Intentional fetch-on-mount: load saved history once when the page opens.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadHistory();
   }, [loadHistory]);
 
