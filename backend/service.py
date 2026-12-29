@@ -97,27 +97,44 @@ def get_current_user(
 
     if user is None:
         metadata = payload.get("user_metadata") or {}
-        role_value = metadata.get("role", "child")
-        role = UserRole.PARENT if role_value == "parent" else UserRole.CHILD
         full_name = str(metadata.get("full_name") or email.split("@")[0]).strip()[:150]
-        age = metadata.get("age")
+
+        # Role is server-controlled: the client-supplied role in user_metadata
+        # is NOT trusted. Every self-service account is provisioned as a student
+        # (CHILD). Parent accounts will be created through the parent-
+        # verification flow (not built yet).
+        role = UserRole.CHILD
+
+        # Age is required for student accounts and validated server-side, so a
+        # blank or invalid age can no longer slip past the consent check.
+        age_raw = metadata.get("age")
         try:
-            age_value = int(age) if age is not None else None
+            age_value = int(age_raw)
         except (TypeError, ValueError):
             age_value = None
-        parental_consent = bool(metadata.get("parental_consent", False))
-        if role == UserRole.CHILD and age_value is not None and age_value < 18:
-            if not parental_consent:
-                raise HTTPException(
-                    status_code=403,
-                    detail="Parental consent is required for a minor.",
-                )
+        if age_value is None or not (6 <= age_value <= 99):
+            raise HTTPException(
+                status_code=400,
+                detail="A valid age is required to create a student account.",
+            )
+
+        # Consent is never trusted from client metadata. A minor needs consent
+        # granted by a verified parent; that flow does not exist yet, so a minor
+        # account is refused for now (fail closed) rather than self-authorised.
+        if age_value < 18:
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "Parental consent is required for a minor and can only be "
+                    "granted by a parent."
+                ),
+            )
 
         user = User(
             email=email.lower(),
             hashed_password="supabase-auth",
             role=role,
-            parental_consent=parental_consent,
+            parental_consent=False,
         )
         db.add(user)
         db.flush()

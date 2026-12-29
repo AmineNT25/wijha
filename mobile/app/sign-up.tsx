@@ -36,6 +36,15 @@ export default function SignUpScreen() {
     if (!supabase) return setMessage("Supabase is not configured.");
     if (password.length < 8) return setMessage(language === "fr" ? "Le mot de passe doit contenir au moins 8 caractères." : "Password must contain at least 8 characters.");
     const ageValue = Number(age);
+    if (!ageValue || ageValue < 6 || ageValue > 99) {
+      return setMessage(
+        language === "ar"
+          ? "أدخل عمراً صحيحاً (6–99)."
+          : language === "fr"
+            ? "Saisis un âge valide (6 à 99)."
+            : "Enter a valid age (6–99).",
+      );
+    }
     if (role === "child" && ageValue > 0 && ageValue < 18 && !consent) {
       return setMessage(language === "fr" ? "Une autorisation parentale est requise." : "Parental consent is required.");
     }

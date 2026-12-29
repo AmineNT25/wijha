@@ -236,7 +236,7 @@ export function AuthForm({ mode, language: providedLanguage }: { mode: Mode; lan
           <label>{t.role}
             <select name="role" defaultValue="child"><option value="child">{t.child}</option><option value="parent">{t.parent}</option></select>
           </label>
-          <label>{t.age}<input name="age" type="number" min={6} max={99} /></label>
+          <label>{t.age}<input name="age" type="number" min={6} max={99} required /></label>
           <label className="auth-check"><input name="consent" type="checkbox" /> {t.consent}</label>
         </>
       ) : null}
