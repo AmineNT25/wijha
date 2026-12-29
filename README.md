@@ -39,8 +39,7 @@ must be resent after changing configuration.
 
 Set `NEXT_PUBLIC_API_BASE_URL` in the Vercel production environment to the
 HTTPS origin of the deployed FastAPI backend. Authenticated dashboards require
-this API and never fall back to shared demo data; the seeded example is only
-available at `/demo`.
+this API.
 
 Configure the backend separately in `backend/.env`:
 
@@ -69,13 +68,6 @@ npx supabase db push
 The migration creates the backend tables, including `supabase_user_map`.
 Review the migration before applying it to any database with existing data.
 Backend startup still uses SQLAlchemy `create_all` for compatibility.
-
-### Presentation demo
-
-The public `/demo` route uses the fictional, local fixture in
-`web/data/mockDashboard.ts`. It does not sign in, call the backend, upload
-files, or write to Supabase. The landing page's **Live demo** buttons open this
-route; `/spaces` remains protected by Supabase authentication.
 
 ## Objectives
 

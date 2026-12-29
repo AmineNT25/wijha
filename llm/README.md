@@ -27,11 +27,17 @@ OLLAMA_URL=http://localhost:11434/api/generate
 OLLAMA_MODEL=qwen3.5:4b
 AI_TIMEOUT=180
 AI_TEMPERATURE=0.2
+LLM_API_KEY=change-me-shared-secret
+CORS_ALLOWED_ORIGINS=
 ```
 
 Copy `.env.example` to `.env`. The authenticated backend calls this service
 using its private `LLM_API_BASE_URL` setting; the model endpoint is not exposed
-to web or mobile clients.
+to web or mobile clients. `/recommander`, `/chat` and `/bulletin` require the
+shared secret `LLM_API_KEY` via the `X-LLM-API-Key` header (sent by the
+backend); if the key is unset the service refuses those requests. Browser
+access is limited to the origins listed in `CORS_ALLOWED_ORIGINS` (empty by
+default).
 
 ## Lancement
 ```bash
@@ -40,11 +46,10 @@ uvicorn api:app --host 127.0.0.1 --port 8001
 Documentation des routes : http://localhost:8001/docs
 
 ## Routes principales
+Toutes exigent l'en-tête `X-LLM-API-Key`, sauf `GET /sante`.
 - `POST /recommander` : notes + intérêts -> filières classées et explication
 - `POST /chat` et `POST /bulletin` : routes internes appelées par le backend
-- `GET /api/v1/dashboard`, `POST /api/v1/school-reports`,
-  `POST /api/v1/assistant/messages` : routes de compatibilité de la démo
-- `POST /api/v1/demo/profil` : remplit le profil de démonstration
+- `GET /sante` : vérification de santé (ouverte)
 
 ## Tests
 ```bash
@@ -57,6 +62,7 @@ Elles sont au statut `a_verifier` : elles doivent être vérifiées auprès d'un
 source officielle avant d'être présentées comme confirmées.
 
 ## Limites actuelles
-- Version de démonstration : une seule session, sans comptes ni authentification.
+- Les comptes et l'authentification sont gérés par le backend ; ce service
+  n'expose que des routes protégées par le secret partagé.
 - Les filières, coefficients et métiers sont des hypothèses de travail à valider.
 - Seuls les bulletins PDF avec texte sont lus.
