@@ -69,6 +69,19 @@ MESSAGE_SECOURS_CHAT = (
     "c'est toi qui décides."
 )
 
+# Localised fallback shown when the model is unavailable.
+MESSAGES_SECOURS_CHAT = {
+    "fr": MESSAGE_SECOURS_CHAT,
+    "en": (
+        "I'm briefly unavailable. You can review your recommendations or try "
+        "again in a moment. Remember: I offer suggestions — you decide."
+    ),
+    "ar": (
+        "أنا غير متاح مؤقتاً. يمكنك مراجعة توصياتك أو المحاولة بعد قليل. "
+        "تذكّر: أنا أقدّم اقتراحات، والقرار لك."
+    ),
+}
+
 
 class DemandeRecommandation(BaseModel):
     notes: dict[str, float] = Field(default_factory=dict)
@@ -164,7 +177,7 @@ def api_chat(d: DemandeChat):
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     except Exception:
-        return {"reponse": MESSAGE_SECOURS_CHAT,
+        return {"reponse": MESSAGES_SECOURS_CHAT.get(d.language, MESSAGE_SECOURS_CHAT),
                 "historique": d.historique, "secours": True}
 
 

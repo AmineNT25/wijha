@@ -102,6 +102,26 @@ def test_chat_bascule_en_secours_si_modele_indisponible(monkeypatch):
     assert corps["reponse"] == MESSAGE_SECOURS_CHAT
 
 
+@pytest.mark.parametrize(
+    "language,fragment",
+    [("en", "briefly unavailable"), ("ar", "غير متاح")],
+)
+def test_chat_secours_localise(monkeypatch, language, fragment):
+    monkeypatch.setattr(
+        chatbot, "repondre",
+        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("panne")),
+    )
+    reponse = client.post(
+        "/chat",
+        json={"question": "Hello", "historique": [], "language": language},
+        headers=AUTH,
+    )
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    assert corps["secours"] is True
+    assert fragment in corps["reponse"]
+
+
 def test_bulletin_refuse_non_pdf():
     fichier = {"fichier": ("notes.txt", io.BytesIO(b"pas un pdf"), "text/plain")}
     reponse = client.post("/bulletin", files=fichier, headers=AUTH)
