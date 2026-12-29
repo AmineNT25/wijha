@@ -7,13 +7,7 @@ import type { Language } from "@/types/career";
 
 interface AssistantPageProps {
   language: Language;
-  demoMode?: boolean;
   userFirstName: string;
-  demoSummary?: {
-    average: number;
-    topInterest: string | null;
-    topCareer: string | null;
-  };
 }
 
 interface ChatMessage {
@@ -23,9 +17,7 @@ interface ChatMessage {
 
 export function AssistantPage({
   language,
-  demoMode = false,
   userFirstName,
-  demoSummary,
 }: AssistantPageProps) {
   const t = spaceCopy[language];
   const [message, setMessage] = useState("");
@@ -73,16 +65,7 @@ export function AssistantPage({
     setMessage("");
     setIsSending(true);
     try {
-      const response = demoMode
-        ? {
-            reply: localized(
-              language,
-              `Merci pour ta question ! D’après les données en direct de ${userFirstName} (moyenne ${demoSummary?.average ?? 0}/20, intérêt principal : ${demoSummary?.topInterest ?? "—"}), la piste « ${demoSummary?.topCareer ?? "—"} » mérite d’être explorée. Les réponses IA complètes sont disponibles dans l’espace connecté.`,
-              `Thanks for your question! Based on ${userFirstName}'s live demo data (average ${demoSummary?.average ?? 0}/20, top interest: ${demoSummary?.topInterest ?? "—"}), "${demoSummary?.topCareer ?? "—"}" is a strong path to explore. Full AI replies run in the signed-in workspace.`,
-              `شكراً على سؤالك! بناءً على بيانات ${userFirstName} المباشرة (المعدل ${demoSummary?.average ?? 0}/20، أبرز اهتمام: ${demoSummary?.topInterest ?? "—"})، مسار "${demoSummary?.topCareer ?? "—"}" يستحق الاستكشاف.`,
-            ),
-          }
-        : await careerApi.sendAssistantMessage(content, language);
+      const response = await careerApi.sendAssistantMessage(content, language);
       setThread((current) => [
         ...current,
         { from: "assistant", text: response.reply },

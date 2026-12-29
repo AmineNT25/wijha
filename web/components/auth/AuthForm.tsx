@@ -26,7 +26,7 @@ const copy = {
     signinLink: "Déjà un compte ? Se connecter", signupLink: "Créer un compte",
     forgotLink: "Mot de passe oublié ?", noMatch: "Les mots de passe ne correspondent pas.",
     weak: "Le mot de passe doit contenir au moins 8 caractères.", successReset: "Mot de passe mis à jour.",
-    unavailable: "La connexion est temporairement indisponible. Essaie la démo ou réessaie plus tard.",
+    unavailable: "La connexion est temporairement indisponible. Réessaie plus tard.",
   },
   en: {
     signIn: "Sign in", signUp: "Create account", forgot: "Forgot password",
@@ -37,7 +37,7 @@ const copy = {
     signinLink: "Already have an account? Sign in", signupLink: "Create account",
     forgotLink: "Forgot password?", noMatch: "Passwords do not match.",
     weak: "Password must contain at least 8 characters.", successReset: "Password updated.",
-    unavailable: "Sign-in is temporarily unavailable. Please use the live demo or try again later.",
+    unavailable: "Sign-in is temporarily unavailable. Please try again later.",
   },
   ar: {
     signIn: "تسجيل الدخول", signUp: "إنشاء حساب", forgot: "نسيت كلمة المرور",
@@ -48,7 +48,7 @@ const copy = {
     signinLink: "لديك حساب؟ تسجيل الدخول", signupLink: "إنشاء حساب",
     forgotLink: "نسيت كلمة المرور؟", noMatch: "كلمتا المرور غير متطابقتين.",
     weak: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.", successReset: "تم تحديث كلمة المرور.",
-    unavailable: "تسجيل الدخول غير متاح مؤقتاً. استخدم العرض التجريبي أو حاول لاحقاً.",
+    unavailable: "تسجيل الدخول غير متاح مؤقتاً. حاول مرة أخرى لاحقاً.",
   },
 } satisfies Record<Language, Record<string, string>>;
 
