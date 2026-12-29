@@ -1,0 +1,11 @@
+/backend/
+/llm/
+/mobile/
+/supabase/
+/demo-presentation/
+/docs/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.pyc
+**/*.db
