@@ -137,14 +137,14 @@ export function Navbar({
           </button>
 
           <Link
-            href="/demo"
+            href="/sign-up"
             className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition-colors sm:px-4 ${
               theme === "dark"
                 ? "border-[#C8E028] text-[#C8E028] hover:bg-[#C8E028]/10"
                 : "border-[#142957]/35 text-[#142957] hover:bg-slate-900/5"
             }`}
           >
-            {content.nav.ctaDemo}
+            {content.nav.ctaGetStarted}
           </Link>
 
           <Link

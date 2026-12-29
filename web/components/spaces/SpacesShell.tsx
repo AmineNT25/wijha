@@ -14,7 +14,6 @@ interface SpacesShellProps {
   darkMode: boolean;
   onToggleDarkMode: (checked: boolean) => void;
   userFirstName: string;
-  demoMode?: boolean;
   children: React.ReactNode;
 }
 
@@ -27,7 +26,6 @@ export function SpacesShell({
   darkMode,
   onToggleDarkMode,
   userFirstName,
-  demoMode = false,
   children,
 }: SpacesShellProps) {
   const activeLabel = useMemo(
@@ -101,40 +99,27 @@ export function SpacesShell({
           <div>
             <strong>{userFirstName}</strong>
             <span>
-              {demoMode
+              {role === "child"
                 ? localized(
                     language,
-                    "Démo en direct",
-                    "Live demo",
-                    "عرض مباشر",
+                    "Profil enfant",
+                    "Child profile",
+                    "ملف الطفل",
                   )
-                : role === "child"
-                  ? localized(
-                      language,
-                      "Profil enfant",
-                      "Child profile",
-                      "ملف الطفل",
-                    )
-                  : localized(
-                      language,
-                      "Vue parent",
-                      "Parent view",
-                      "عرض ولي الأمر",
-                    )}
+                : localized(
+                    language,
+                    "Vue parent",
+                    "Parent view",
+                    "عرض ولي الأمر",
+                  )}
             </span>
           </div>
         </div>
-        {demoMode ? (
-          <Link className="sidebar-signout" href="/">
-            {localized(language, "Quitter la démo", "Exit demo", "الخروج من العرض")}
-          </Link>
-        ) : (
-          <form action="/sign-out" method="post" className="sidebar-signout">
-            <button type="submit">
-              {localized(language, "Se déconnecter", "Sign out", "تسجيل الخروج")}
-            </button>
-          </form>
-        )}
+        <form action="/sign-out" method="post" className="sidebar-signout">
+          <button type="submit">
+            {localized(language, "Se déconnecter", "Sign out", "تسجيل الخروج")}
+          </button>
+        </form>
       </aside>
 
       <main className="app-main">

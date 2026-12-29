@@ -1,6 +1,8 @@
 import type {
+  ConfirmReportResult,
   DashboardData,
   Language,
+  ReviewGrade,
   SchoolReportAnalysis,
 } from "@/types/career";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
@@ -63,6 +65,29 @@ export const careerApi = {
     });
   },
 
+  async confirmSchoolReport(
+    grades: ReviewGrade[],
+  ): Promise<ConfirmReportResult> {
+    if (!API_BASE_URL) {
+      throw new Error("Connect the WIJHA backend to save grades.");
+    }
+    return request<ConfirmReportResult>("/api/v1/school-reports/confirm", {
+      body: JSON.stringify({
+        grades: grades.map((g) => ({
+          subject: g.subject,
+          grade: g.grade,
+          max_grade: g.maxGrade,
+        })),
+      }),
+      method: "POST",
+    });
+  },
+
+  async getAssistantHistory(): Promise<{ role: string; content: string }[]> {
+    if (!API_BASE_URL) return [];
+    return request<{ role: string; content: string }[]>("/assistant/history");
+  },
+
   async sendAssistantMessage(
     message: string,
     language: Language,
@@ -81,5 +106,60 @@ export const careerApi = {
       body: JSON.stringify({ message, language }),
       method: "POST",
     });
+  },
+
+  async streamAssistantMessage(
+    message: string,
+    language: Language,
+    onChunk: (text: string) => void,
+  ): Promise<void> {
+    if (!API_BASE_URL) {
+      onChunk(
+        {
+          en: "The AI guide will be available once the WIJHA backend is connected.",
+          fr: "Le guide IA sera disponible après la connexion au backend WIJHA.",
+          ar: "سيصبح المرشد الذكي متاحاً بعد ربط خادم WIJHA.",
+        }[language],
+      );
+      return;
+    }
+
+    let token: string | null = null;
+    if (typeof window !== "undefined") {
+      const supabase = createSupabaseClient();
+      const { data } = await supabase.auth.getSession();
+      token = data.session?.access_token ?? null;
+    }
+
+    const response = await fetch(`${API_BASE_URL}/assistant/chat/stream`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ message, language }),
+    });
+
+    if (!response.ok || !response.body) {
+      let detail = "";
+      try {
+        const body = await response.clone().json();
+        if (body && typeof body.detail === "string") detail = body.detail;
+      } catch {
+        // Non-JSON error body.
+      }
+      throw new Error(
+        detail || `API request failed with status ${response.status}`,
+      );
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const text = decoder.decode(value, { stream: true });
+      if (text) onChunk(text);
+    }
   },
 };

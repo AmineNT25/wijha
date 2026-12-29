@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import SchoolResult, User, UserCareerInteraction, UserInterest
-from service import get_current_user
+from rate_limit import REPORT_UPLOAD, enforce_rate_limit
+from service import get_current_user, llm_auth_headers
 
 router = APIRouter(prefix="/reports", tags=["WIJHA Rapports d'évolution"])
 compat_router = APIRouter(prefix="/api/v1", tags=["WIJHA Frontend compatibility"])
@@ -30,7 +31,42 @@ class SchoolReportAnalysisOut(BaseModel):
     jobId: str
     status: str = "review_required"
     notes: dict[str, float] = Field(default_factory=dict)
+    # Extracted grades are returned on a /20 scale; the review screen may edit
+    # both the grade and its max before confirming.
+    maxGrade: float = 20.0
+    # Subjects already saved for this user that a confirmation would overwrite.
+    existingSubjects: list[str] = Field(default_factory=list)
     validated: bool = False
+
+
+class GradeIn(BaseModel):
+    subject: str = Field(..., min_length=1, max_length=100)
+    grade: float
+    max_grade: float = 20.0
+
+
+class ConfirmReportIn(BaseModel):
+    grades: list[GradeIn] = Field(..., min_length=1)
+    term: str | None = None
+
+
+class ConfirmReportOut(BaseModel):
+    status: str = "saved"
+    saved: dict[str, float] = Field(default_factory=dict)
+    validated: bool = True
+
+
+def _grade_on_20(result: SchoolResult) -> float | None:
+    """Normalise a stored grade to a /20 scale.
+
+    Returns None when the grade is missing or the max grade is missing/zero,
+    so such rows are skipped rather than skewing the average.
+    """
+    grade = getattr(result, "grade", None)
+    max_grade = getattr(result, "max_grade", None)
+    if grade is None or not max_grade or max_grade <= 0:
+        return None
+    return grade / max_grade * 20
 
 
 def _build_reports(current_user: User, db: Session) -> List[ReportOut]:
@@ -42,7 +78,7 @@ def _build_reports(current_user: User, db: Session) -> List[ReportOut]:
         .all()
     )
 
-    notes = [r.grade for r in results if getattr(r, "grade", None) is not None]
+    notes = [value for r in results if (value := _grade_on_20(r)) is not None]
     avg_text = f"{sum(notes) / len(notes):.2f}/20" if notes else "aucune note saisie"
 
     nb_interests = len(interests)
@@ -122,6 +158,10 @@ async def analyze_school_report(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    profile = getattr(current_user, "profile", None)
+    language = getattr(profile, "preferred_language", None) or "fr"
+    enforce_rate_limit(db, current_user.id, REPORT_UPLOAD, language)
+
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(
             status_code=422,
@@ -155,6 +195,7 @@ async def analyze_school_report(
                         "application/pdf",
                     )
                 },
+                headers=llm_auth_headers(),
             )
             response.raise_for_status()
     except httpx.TimeoutException as error:
@@ -202,19 +243,88 @@ async def analyze_school_report(
             detail="No grades could be extracted from this report.",
         )
 
-    # Persist the extracted grades so they appear in the student's results
-    # (bulletin table, average and charts). Re-uploading a subject updates it
-    # in place rather than creating a duplicate row.
-    term_label = datetime.now().strftime("Bulletin importé · %m/%Y")
-    saved_notes: dict[str, float] = {}
+    # Return the extracted grades for review WITHOUT saving anything. The
+    # student edits/confirms them via POST /api/v1/school-reports/confirm.
+    extracted: dict[str, float] = {}
     for subject, grade in notes.items():
         try:
             grade_value = float(grade)
         except (TypeError, ValueError):
             continue
         subject_name = str(subject).strip()[:100]
+        if subject_name:
+            extracted[subject_name] = grade_value
+
+    if not extracted:
+        raise HTTPException(
+            status_code=422,
+            detail="No grades could be extracted from this report.",
+        )
+
+    # Flag subjects the student already has saved: confirming will replace them.
+    existing_rows = (
+        db.query(SchoolResult.subject)
+        .filter(SchoolResult.user_id == current_user.id)
+        .all()
+    )
+    existing_lower = {row[0].lower() for row in existing_rows}
+    existing_subjects = [s for s in extracted if s.lower() in existing_lower]
+
+    return SchoolReportAnalysisOut(
+        jobId=uuid.uuid4().hex,
+        status="review_required",
+        notes=extracted,
+        maxGrade=20.0,
+        existingSubjects=existing_subjects,
+        validated=False,
+    )
+
+
+@compat_router.post(
+    "/school-reports/confirm",
+    response_model=ConfirmReportOut,
+)
+def confirm_school_report(
+    payload: ConfirmReportIn,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Validate the reviewed grades and save them for the current user.
+
+    Each subject must be non-empty, max_grade must be positive, and the grade
+    must lie between 0 and its max_grade. Re-uploading a subject updates it in
+    place (case-insensitive) rather than creating a duplicate row.
+    """
+    term_label = payload.term or datetime.now().strftime("Bulletin importé · %m/%Y")
+    cleaned: list[tuple[str, float, float]] = []
+    seen: set[str] = set()
+    for item in payload.grades:
+        subject_name = item.subject.strip()[:100]
         if not subject_name:
-            continue
+            raise HTTPException(status_code=422, detail="Subject name is required.")
+        if item.max_grade <= 0:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Max grade for « {subject_name} » must be greater than 0.",
+            )
+        if not (0 <= item.grade <= item.max_grade):
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    f"Grade for « {subject_name} » must be between 0 and "
+                    f"{item.max_grade:g}."
+                ),
+            )
+        if subject_name.lower() in seen:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Subject « {subject_name} » appears more than once.",
+            )
+        seen.add(subject_name.lower())
+        cleaned.append((subject_name, float(item.grade), float(item.max_grade)))
+
+    saved: dict[str, float] = {}
+    for subject_name, grade_value, max_grade_value in cleaned:
         existing = (
             db.query(SchoolResult)
             .filter(
@@ -225,24 +335,20 @@ async def analyze_school_report(
         )
         if existing:
             existing.grade = grade_value
-            existing.max_grade = 20.0
+            existing.max_grade = max_grade_value
             existing.term = term_label
+            existing.validated_by_parent = False
         else:
             db.add(
                 SchoolResult(
                     user_id=current_user.id,
                     subject=subject_name,
                     grade=grade_value,
-                    max_grade=20.0,
+                    max_grade=max_grade_value,
                     term=term_label,
                 )
             )
-        saved_notes[subject_name] = grade_value
+        saved[subject_name] = grade_value
     db.commit()
 
-    return SchoolReportAnalysisOut(
-        jobId=uuid.uuid4().hex,
-        status="saved",
-        notes=saved_notes or notes,
-        validated=True,
-    )
+    return ConfirmReportOut(status="saved", saved=saved, validated=True)

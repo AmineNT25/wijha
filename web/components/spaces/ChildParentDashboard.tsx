@@ -8,147 +8,16 @@ import {
   subjectLabel,
 } from "@/data/spacesCopy";
 import type { DashboardData, Language } from "@/types/career";
-import type { DemoInterest, DemoSession, DemoSnapshot } from "@/types/demo";
-import { DemoCohortPanel } from "@/components/demo/DemoCohortPanel";
-import { DemoConfirmDialog, DemoModal } from "@/components/demo/DemoModal";
-
-interface DemoDashboardActions {
-  snapshot: DemoSnapshot;
-  session: DemoSession | null;
-  selectedStudentId: string;
-  onSelectStudent: (id: string) => void;
-  busy: boolean;
-  onCreateStudent: (payload: Record<string, unknown>) => Promise<boolean>;
-  onUpdateStudent: (id: string, payload: Record<string, unknown>) => Promise<boolean>;
-  onDeleteStudent: (id: string) => Promise<boolean>;
-  onCreateSchool: (payload: Record<string, unknown>) => Promise<boolean>;
-  onUpdateSchool: (id: string, payload: Record<string, unknown>) => Promise<boolean>;
-  onDeleteSchool: (id: string) => Promise<boolean>;
-  onCreateInterest: (payload: Record<string, unknown>) => Promise<boolean>;
-  onUpdateInterest: (id: string, payload: Record<string, unknown>) => Promise<boolean>;
-  onDeleteInterest: (id: string) => Promise<boolean>;
-}
 
 interface ChildParentDashboardProps {
   data: DashboardData;
-  demoMode?: boolean;
-  demo?: DemoDashboardActions;
   language: Language;
   onNavigate: (page: "bulletins" | "careers" | "goals" | "assistant") => void;
   onRefresh?: () => void | Promise<void>;
 }
 
-const chartX = (index: number, count: number) => {
-  if (count <= 1) return 304;
-  return 56 + (index / (count - 1)) * 496;
-};
-const chartY = (value: number) => 157 - Math.max(0, Math.min(20, value)) * 6.6;
-
-function DynamicSubjectComparisonChart({
-  language,
-  studentSubjects,
-  cohortSubjects,
-}: {
-  language: Language;
-  studentSubjects: { name: string; score: number }[];
-  cohortSubjects: Map<string, number>;
-}) {
-  if (!studentSubjects.length) {
-    return (
-      <p className="empty-state">
-        {localized(
-          language,
-          "Ajoutez une note dans l’onglet Bulletins pour afficher le graphique.",
-          "Add a grade in School reports to render this chart.",
-          "أضف نقطة في كشوف النقط لعرض هذا المخطط.",
-        )}
-      </p>
-    );
-  }
-
-  const points = studentSubjects
-    .map((s, idx) => `${chartX(idx, studentSubjects.length)},${chartY(s.score)}`)
-    .join(" ");
-  const cohortPoints = studentSubjects
-    .map(
-      (s, idx) =>
-        `${chartX(idx, studentSubjects.length)},${chartY(cohortSubjects.get(s.name) ?? s.score)}`,
-    )
-    .join(" ");
-  const area = `${chartX(0, studentSubjects.length)},157 ${points} ${chartX(studentSubjects.length - 1, studentSubjects.length)},157`;
-
-  return (
-    <>
-      <svg
-        aria-label={localized(
-          language,
-          "Notes de l’élève comparées à la moyenne de la cohorte",
-          "Student grades compared with cohort average",
-          "نقط التلميذ مقارنة بمعدل المجموعة",
-        )}
-        className="average-chart"
-        preserveAspectRatio="none"
-        role="img"
-        viewBox="0 0 606 190"
-      >
-        <defs>
-          <linearGradient id="average-area" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#0e1e4a" stopOpacity=".14" />
-            <stop offset="100%" stopColor="#0e1e4a" stopOpacity=".015" />
-          </linearGradient>
-        </defs>
-        {[25, 91, 157].map((y, index) => (
-          <g key={y}>
-            <line className="chart-gridline" x1="48" x2="560" y1={y} y2={y} />
-            <text className="chart-axis-label" x="16" y={y + 3}>
-              {[20, 10, 0][index]}
-            </text>
-          </g>
-        ))}
-        {studentSubjects.length > 1 ? (
-          <>
-            <polygon fill="url(#average-area)" points={area} />
-            <polyline className="chart-line-class" fill="none" points={cohortPoints} />
-            <polyline className="chart-line-student" fill="none" points={points} />
-          </>
-        ) : null}
-        {studentSubjects.map((s, index) => (
-          <g key={s.name}>
-            <circle
-              className="chart-point"
-              cx={chartX(index, studentSubjects.length)}
-              cy={chartY(s.score)}
-              r="4.5"
-            />
-            <text
-              className="chart-month-label"
-              textAnchor="middle"
-              x={chartX(index, studentSubjects.length)}
-              y="179"
-            >
-              {subjectLabel(s.name, language).slice(0, 10)}
-            </text>
-          </g>
-        ))}
-      </svg>
-      <div className="chart-legend">
-        <span>
-          <i className="legend-student" />
-          {localized(language, "Notes de l’élève", "Student scores", "نقط التلميذ")}
-        </span>
-        <span>
-          <i className="legend-class" />
-          {localized(language, "Moyenne cohorte démo", "Cohort average", "معدل المجموعة")}
-        </span>
-      </div>
-    </>
-  );
-}
-
 export function ChildParentDashboard({
   data,
-  demoMode = false,
-  demo,
   language,
   onNavigate,
   onRefresh,
@@ -163,15 +32,9 @@ export function ChildParentDashboard({
       setRefreshing(false);
     }
   };
-  const [interestModal, setInterestModal] = useState<{
-    mode: "create" | "edit";
-    target?: DemoInterest;
-  } | null>(null);
-  const [deleteInterestTarget, setDeleteInterestTarget] = useState<DemoInterest | null>(null);
-  const [interestCategory, setInterestCategory] = useState("");
-  const [interestScore, setInterestScore] = useState("75");
 
   const topCareer = data.careers[0];
+  const topInterest = data.interests[0];
   const interests = data.interests.slice(0, 6);
   const totalInterestScore =
     interests.reduce((total, interest) => total + interest.score, 0) || 1;
@@ -189,45 +52,9 @@ export function ChildParentDashboard({
     })
     .join(", ");
 
-  const studentGoals = useMemo(() => {
-    if (!demo) return [];
-    return demo.snapshot.goals.filter(
-      (g) => g.studentId === demo.selectedStudentId,
-    );
-  }, [demo]);
-  const completedGoalsCount = studentGoals.filter((g) => g.progress >= 100).length;
-  const totalGoalsCount = studentGoals.length;
-  const goalsPct = totalGoalsCount
-    ? Math.round((completedGoalsCount / totalGoalsCount) * 100)
+  const exploredPct = data.careers.length
+    ? Math.min(100, Math.round((data.discoveredCareers / data.careers.length) * 100))
     : 0;
-
-  const totalCatalogCareers = demo?.snapshot.careers.length ?? data.careers.length;
-  const exploredPct = totalCatalogCareers
-    ? Math.min(100, Math.round((data.discoveredCareers / totalCatalogCareers) * 100))
-    : 0;
-
-  const cohortSubjectAverages = useMemo(() => {
-    const map = new Map<string, { sum: number; count: number }>();
-    if (!demo) return new Map<string, number>();
-    for (const row of demo.snapshot.subjects) {
-      const entry = map.get(row.subject) ?? { sum: 0, count: 0 };
-      entry.sum += (row.score / (row.maxScore || 20)) * 20;
-      entry.count += 1;
-      map.set(row.subject, entry);
-    }
-    const result = new Map<string, number>();
-    for (const [k, v] of map.entries()) {
-      result.set(k, Math.round((v.sum / v.count) * 10) / 10);
-    }
-    return result;
-  }, [demo]);
-
-  const studentInterestRows = useMemo(() => {
-    if (!demo) return [];
-    return demo.snapshot.interests.filter(
-      (i) => i.studentId === demo.selectedStudentId,
-    );
-  }, [demo]);
 
   const avgDelta = useMemo(() => {
     if (!data.subjects.length) return 0;
@@ -235,37 +62,6 @@ export function ChildParentDashboard({
       data.subjects.reduce((sum, s) => sum + s.trend, 0) / data.subjects.length;
     return Math.round(avgTrend * 10) / 10;
   }, [data.subjects]);
-
-  const canWrite = Boolean(demo?.session);
-
-  const openCreateInterest = () => {
-    setInterestCategory("");
-    setInterestScore("75");
-    setInterestModal({ mode: "create" });
-  };
-
-  const openEditInterest = (item: DemoInterest) => {
-    setInterestCategory(item.category);
-    setInterestScore(String(item.score));
-    setInterestModal({ mode: "edit", target: item });
-  };
-
-  const submitInterest = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!demo) return;
-    const payload = {
-      studentId: demo.selectedStudentId,
-      category: interestCategory.trim(),
-      score: Number(interestScore),
-    };
-    const ok =
-      interestModal?.mode === "edit" && interestModal.target
-        ? await demo.onUpdateInterest(interestModal.target.id, payload)
-        : await demo.onCreateInterest(payload);
-    if (ok) setInterestModal(null);
-  };
-
-  const topInterest = data.interests[0];
 
   return (
     <>
@@ -285,7 +81,7 @@ export function ChildParentDashboard({
           </p>
         </div>
         <div className="dashboard-heading-actions">
-          {!demoMode && onRefresh ? (
+          {onRefresh ? (
             <button
               className="secondary-button"
               disabled={refreshing}
@@ -308,9 +104,7 @@ export function ChildParentDashboard({
             onClick={() => onNavigate("bulletins")}
             type="button"
           >
-            {demoMode
-              ? localized(language, "Gérer les notes", "Manage grades", "إدارة النقط")
-              : localized(language, "Importer un bulletin", "Upload a report", "رفع كشف النقط")}
+            {localized(language, "Importer un bulletin", "Upload a report", "رفع كشف النقط")}
           </button>
         </div>
       </section>
@@ -361,20 +155,10 @@ export function ChildParentDashboard({
         </article>
         <article className="stat-card">
           <h2>{localized(language, "Objectifs atteints", "Goals completed", "الأهداف المكتملة")}</h2>
-          <strong>
-            {demoMode
-              ? `${completedGoalsCount} / ${totalGoalsCount}`
-              : "—"}
-          </strong>
-          <p>
-            {demoMode
-              ? totalGoalsCount - completedGoalsCount > 0
-                ? `${totalGoalsCount - completedGoalsCount} ${localized(language, "restent à terminer", "still to complete", "متبقية")}`
-                : localized(language, "Tous terminés ou aucun objectif", "All completed or none yet", "مكتملة أو لا توجد أهداف")
-              : localized(language, "Aucun objectif enregistré", "No goals saved yet", "لا توجد أهداف محفوظة بعد")}
-          </p>
+          <strong>—</strong>
+          <p>{localized(language, "Aucun objectif enregistré", "No goals saved yet", "لا توجد أهداف محفوظة بعد")}</p>
           <div className="stat-track goal-track">
-            <span style={{ width: `${demoMode ? goalsPct : 0}%` }} />
+            <span style={{ width: "0%" }} />
           </div>
         </article>
       </section>
@@ -399,47 +183,29 @@ export function ChildParentDashboard({
               )}
             </p>
           </header>
-          {demoMode ? (
-            <DynamicSubjectComparisonChart
-              cohortSubjects={cohortSubjectAverages}
-              language={language}
-              studentSubjects={data.subjects}
-            />
-          ) : (
-            <p className="empty-state">
-              {localized(
-                language,
-                "L’historique des moyennes apparaîtra quand des bulletins seront enregistrés.",
-                "Grade history will appear when school reports are saved.",
-                "سيظهر سجل المعدلات بعد حفظ كشوف النقط.",
-              )}
-            </p>
-          )}
+          <p className="empty-state">
+            {localized(
+              language,
+              "L’historique des moyennes apparaîtra quand des bulletins seront enregistrés.",
+              "Grade history will appear when school reports are saved.",
+              "سيظهر سجل المعدلات بعد حفظ كشوف النقط.",
+            )}
+          </p>
         </section>
 
         <section className="panel interest-chart-panel">
-          <header className="design-panel-heading demo-panel-head-row">
+          <header className="design-panel-heading">
             <div>
               <h2>{localized(language, "Centres d’intérêt", "Interests", "الاهتمامات")}</h2>
               <p>
                 {localized(
                   language,
-                  "Répartition dynamique de l’élève actif",
-                  "Dynamic distribution for the active student",
-                  "توزيع ديناميكي للتلميذ النشط",
+                  "Répartition de tes centres d’intérêt",
+                  "Distribution of your interests",
+                  "توزيع اهتماماتك",
                 )}
               </p>
             </div>
-            {demoMode && canWrite ? (
-              <button
-                className="demo-mini-btn"
-                disabled={demo?.busy}
-                onClick={openCreateInterest}
-                type="button"
-              >
-                + {localized(language, "Ajouter", "Add", "إضافة")}
-              </button>
-            ) : null}
           </header>
           <div className="interest-chart-content">
             {interests.length ? (
@@ -456,42 +222,17 @@ export function ChildParentDashboard({
                   </span>
                 </div>
                 <ul className="interest-legend">
-                  {interests.map((interest, index) => {
-                    const row = studentInterestRows.find(
-                      (r) => r.category === interest.name,
-                    );
-                    return (
-                      <li key={interest.name}>
-                        <i style={{ backgroundColor: colors[index % colors.length] }} />
-                        <span>
-                          {language === "ar"
-                            ? arabicInterests[interest.name] ?? interest.name
-                            : interest.name}
-                        </span>
-                        <b>{Math.round((interest.score / totalInterestScore) * 100)}%</b>
-                        {demoMode && canWrite && row ? (
-                          <span className="demo-inline-mini">
-                            <button
-                              aria-label={`Edit ${row.category}`}
-                              className="demo-micro-btn"
-                              onClick={() => openEditInterest(row)}
-                              type="button"
-                            >
-                              ✎
-                            </button>
-                            <button
-                              aria-label={`Delete ${row.category}`}
-                              className="demo-micro-btn danger"
-                              onClick={() => setDeleteInterestTarget(row)}
-                              type="button"
-                            >
-                              ×
-                            </button>
-                          </span>
-                        ) : null}
-                      </li>
-                    );
-                  })}
+                  {interests.map((interest, index) => (
+                    <li key={interest.name}>
+                      <i style={{ backgroundColor: colors[index % colors.length] }} />
+                      <span>
+                        {language === "ar"
+                          ? arabicInterests[interest.name] ?? interest.name
+                          : interest.name}
+                      </span>
+                      <b>{Math.round((interest.score / totalInterestScore) * 100)}%</b>
+                    </li>
+                  ))}
                 </ul>
               </>
             ) : (
@@ -535,33 +276,14 @@ export function ChildParentDashboard({
             <h2>{localized(language, "Progression des objectifs", "Goal progress", "تقدم الأهداف")}</h2>
             <p>{localized(language, "Objectifs de l’élève actif (%)", "Active student goals (%)", "أهداف التلميذ النشط (%)")}</p>
           </header>
-          {demoMode && studentGoals.length ? (
-            <div className="skill-bars">
-              {studentGoals.slice(0, 5).map((goal) => (
-                <div className="skill-bar" key={goal.id}>
-                  <b>{goal.progress}</b>
-                  <span style={{ height: `${Math.max(8, goal.progress)}%` }} />
-                  <small>
-                    {(language === "ar"
-                      ? goal.titleAr
-                      : language === "en"
-                        ? goal.titleEn
-                        : goal.titleFr
-                    ).slice(0, 12)}
-                  </small>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="empty-state">
-              {localized(
-                language,
-                "Ajoutez des objectifs pour suivre la progression.",
-                "Add goals to visualize progress.",
-                "أضف أهدافاً لتتبع التقدم.",
-              )}
-            </p>
-          )}
+          <p className="empty-state">
+            {localized(
+              language,
+              "Ajoutez des objectifs pour suivre la progression.",
+              "Add goals to visualize progress.",
+              "أضف أهدافاً لتتبع التقدم.",
+            )}
+          </p>
         </section>
 
         <section className="panel recommended-panel">
@@ -610,90 +332,6 @@ export function ChildParentDashboard({
           </button>
         </section>
       </div>
-
-      {demoMode && demo ? (
-        <DemoCohortPanel
-          busy={demo.busy}
-          language={language}
-          onCreateSchool={demo.onCreateSchool}
-          onCreateStudent={demo.onCreateStudent}
-          onDeleteSchool={demo.onDeleteSchool}
-          onDeleteStudent={demo.onDeleteStudent}
-          onSelectStudent={demo.onSelectStudent}
-          onUpdateSchool={demo.onUpdateSchool}
-          onUpdateStudent={demo.onUpdateStudent}
-          selectedStudentId={demo.selectedStudentId}
-          session={demo.session}
-          snapshot={demo.snapshot}
-        />
-      ) : null}
-
-      {demoMode && demo ? (
-        <>
-          <DemoModal
-            language={language}
-            onClose={() => setInterestModal(null)}
-            open={Boolean(interestModal)}
-            title={
-              interestModal?.mode === "edit"
-                ? localized(language, "Modifier le centre d’intérêt", "Edit interest", "تعديل الاهتمام")
-                : localized(language, "Ajouter un centre d’intérêt", "Add interest", "إضافة اهتمام")
-            }
-          >
-            <form className="demo-form" onSubmit={(e) => void submitInterest(e)}>
-              <label>
-                <span>{localized(language, "Domaine", "Category", "المجال")}</span>
-                <input
-                  minLength={2}
-                  onChange={(e) => setInterestCategory(e.target.value)}
-                  placeholder="Robotique & IA"
-                  required
-                  value={interestCategory}
-                />
-              </label>
-              <label>
-                <span>{localized(language, "Score (0–100)", "Score (0–100)", "النتيجة (0–100)")}</span>
-                <input
-                  max={100}
-                  min={0}
-                  onChange={(e) => setInterestScore(e.target.value)}
-                  required
-                  type="number"
-                  value={interestScore}
-                />
-              </label>
-              <div className="demo-modal-actions">
-                <button className="demo-btn-ghost" onClick={() => setInterestModal(null)} type="button">
-                  {localized(language, "Annuler", "Cancel", "إلغاء")}
-                </button>
-                <button className="primary-button" disabled={demo.busy} type="submit">
-                  {localized(language, "Enregistrer", "Save", "حفظ")}
-                </button>
-              </div>
-            </form>
-          </DemoModal>
-
-          <DemoConfirmDialog
-            busy={demo.busy}
-            confirmLabel={localized(language, "Supprimer", "Delete", "حذف")}
-            language={language}
-            message={localized(
-              language,
-              `Supprimer l’intérêt « ${deleteInterestTarget?.category ?? ""} » ?`,
-              `Delete interest "${deleteInterestTarget?.category ?? ""}"?`,
-              `هل تريد حذف الاهتمام "${deleteInterestTarget?.category ?? ""}"؟`,
-            )}
-            onClose={() => setDeleteInterestTarget(null)}
-            onConfirm={async () => {
-              if (!deleteInterestTarget) return;
-              const ok = await demo.onDeleteInterest(deleteInterestTarget.id);
-              if (ok) setDeleteInterestTarget(null);
-            }}
-            open={Boolean(deleteInterestTarget)}
-            title={localized(language, "Confirmer la suppression", "Confirm deletion", "تأكيد الحذف")}
-          />
-        </>
-      ) : null}
     </>
   );
 }

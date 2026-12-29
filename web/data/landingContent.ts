@@ -13,7 +13,7 @@ export interface LandingContent {
       security: string;
     };
     ctaPrimary: string;
-    ctaDemo: string;
+    ctaGetStarted: string;
     ctaSignIn: string;
     ctaSignUp: string;
   };
@@ -25,7 +25,7 @@ export interface LandingContent {
     pills: string[];
     ctaExplore: string;
     ctaSpaces: string;
-    ctaDemo: string;
+    ctaGetStarted: string;
     logoAlt: string;
   };
   corePrinciple: {
@@ -196,7 +196,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
         security: "Security",
       },
       ctaPrimary: "Dashboard",
-      ctaDemo: "Live demo",
+      ctaGetStarted: "Get started",
       ctaSignIn: "Sign in",
       ctaSignUp: "Sign up",
     },
@@ -214,7 +214,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
       ],
       ctaExplore: "View dashboard",
       ctaSpaces: "Explore careers",
-      ctaDemo: "Try the live demo",
+      ctaGetStarted: "Get started",
       logoAlt: "WIJHA — Ton parcours, notre guide",
     },
     corePrinciple: {
@@ -585,7 +585,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
         security: "Sécurité",
       },
       ctaPrimary: "Tableau de bord",
-      ctaDemo: "Démo en direct",
+      ctaGetStarted: "Commencer",
       ctaSignIn: "Connexion",
       ctaSignUp: "Créer un compte",
     },
@@ -603,7 +603,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
       ],
       ctaExplore: "Voir le tableau de bord",
       ctaSpaces: "Explorer les carrières",
-      ctaDemo: "Essayer la démo",
+      ctaGetStarted: "Commencer",
       logoAlt: "WIJHA — Ton parcours, notre guide",
     },
     corePrinciple: {
@@ -978,7 +978,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
         security: "الأمان",
       },
       ctaPrimary: "لوحة التحكم",
-      ctaDemo: "عرض تجريبي مباشر",
+      ctaGetStarted: "ابدأ الآن",
       ctaSignIn: "تسجيل الدخول",
       ctaSignUp: "إنشاء حساب",
     },
@@ -996,7 +996,7 @@ export const LANDING_CONTENT: Record<Language, LandingContent> = {
       ],
       ctaExplore: "عرض لوحة التحكم",
       ctaSpaces: "استكشف المهن",
-      ctaDemo: "جرّب العرض التجريبي",
+      ctaGetStarted: "ابدأ الآن",
       logoAlt: "وجهة — مسارك، دليلنا",
     },
     corePrinciple: {

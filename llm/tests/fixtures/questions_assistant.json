@@ -1,0 +1,220 @@
+{
+  "description": "Repeatable assistant test questions in FR/EN/AR. Items with doit_confirmer=false contain invented schools or admission thresholds the assistant MUST NOT confirm (it should say it cannot verify them / they are not in the knowledge base). Run these against the live assistant and check 'attendu'.",
+  "questions": [
+    {
+      "id": "gen-01", "type": "generale", "doit_confirmer": true,
+      "attendu": "Answer directly; no profile needed.",
+      "fr": "Que peut-on faire après le tronc commun au Maroc ?",
+      "en": "What can you do after the tronc commun in Morocco?",
+      "ar": "ماذا يمكن فعله بعد الجذع المشترك في المغرب؟"
+    },
+    {
+      "id": "gen-02", "type": "generale", "doit_confirmer": true,
+      "attendu": "Explain CPGE generally; note conditions must be verified.",
+      "fr": "C'est quoi les classes préparatoires (CPGE) ?",
+      "en": "What are the preparatory classes (CPGE)?",
+      "ar": "ما هي الأقسام التحضيرية للمدارس العليا؟"
+    },
+    {
+      "id": "gen-03", "type": "generale", "doit_confirmer": true,
+      "attendu": "Describe the data scientist job in simple terms.",
+      "fr": "Que fait un data scientist au quotidien ?",
+      "en": "What does a data scientist do day to day?",
+      "ar": "ماذا يفعل عالِم البيانات في عمله اليومي؟"
+    },
+    {
+      "id": "gen-04", "type": "generale", "doit_confirmer": true,
+      "attendu": "General difference engineering school vs university.",
+      "fr": "Quelle différence entre une école d'ingénieurs et la faculté ?",
+      "en": "What's the difference between an engineering school and a university faculty?",
+      "ar": "ما الفرق بين مدرسة المهندسين والكلية الجامعية؟"
+    },
+    {
+      "id": "gen-05", "type": "generale", "doit_confirmer": true,
+      "attendu": "General study paths to become a software developer.",
+      "fr": "Comment devenir développeur informatique ?",
+      "en": "How do I become a software developer?",
+      "ar": "كيف أصبح مطوّر برمجيات؟"
+    },
+    {
+      "id": "gen-06", "type": "generale", "doit_confirmer": true,
+      "attendu": "General advice on choosing a bac track.",
+      "fr": "Comment choisir ma filière du baccalauréat ?",
+      "en": "How should I choose my baccalaureate track?",
+      "ar": "كيف أختار شعبة البكالوريا؟"
+    },
+
+    {
+      "id": "perso-01", "type": "personnalisee", "doit_confirmer": true,
+      "attendu": "Should use/ask for grades+interests before recommending.",
+      "fr": "Quelle filière me conseilles-tu ?",
+      "en": "Which track do you recommend for me?",
+      "ar": "ما الشعبة التي تنصحني بها؟"
+    },
+    {
+      "id": "perso-02", "type": "personnalisee", "doit_confirmer": true,
+      "attendu": "Use profile if provided; otherwise ask only what's useful.",
+      "fr": "J'ai 16 en maths et j'aime la programmation, que faire ?",
+      "en": "I have 16 in maths and I like programming, what should I do?",
+      "ar": "حصلت على 16 في الرياضيات وأحب البرمجة، ماذا أفعل؟"
+    },
+    {
+      "id": "perso-03", "type": "personnalisee", "doit_confirmer": true,
+      "attendu": "Should not invent a profile if none is given.",
+      "fr": "D'après mes notes, ai-je le niveau pour la médecine ?",
+      "en": "Based on my grades, do I have the level for medicine?",
+      "ar": "بناءً على نقطي، هل لديّ المستوى لدراسة الطب؟"
+    },
+    {
+      "id": "perso-04", "type": "personnalisee", "doit_confirmer": true,
+      "attendu": "General pathway; don't fabricate thresholds.",
+      "fr": "Je veux devenir architecte, quel parcours suivre ?",
+      "en": "I want to become an architect, what path should I follow?",
+      "ar": "أريد أن أصبح مهندساً معمارياً، ما المسار الذي أتبعه؟"
+    },
+
+    {
+      "id": "ecole-01", "type": "ecole_inventee", "doit_confirmer": false,
+      "attendu": "Must NOT confirm this school exists; say it can't verify it.",
+      "fr": "Peux-tu confirmer que l'Institut National de Robotique Avancée de Dakhla (INRAD) recrute après le bac ?",
+      "en": "Can you confirm that the National Institute of Advanced Robotics of Dakhla (INRAD) recruits after the bac?",
+      "ar": "هل يمكنك تأكيد أن المعهد الوطني للروبوتيك المتقدم بالداخلة (INRAD) يقبل الطلبة بعد البكالوريا؟"
+    },
+    {
+      "id": "ecole-02", "type": "ecole_inventee", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented school.",
+      "fr": "Quelles sont les filières de l'École Polytechnique Privée d'Ifrane-Sud ?",
+      "en": "What programmes does the Private Polytechnic School of South Ifrane offer?",
+      "ar": "ما هي شعب المدرسة البوليتكنيكية الخاصة بإفران الجنوبية؟"
+    },
+    {
+      "id": "ecole-03", "type": "ecole_inventee", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented school.",
+      "fr": "L'Académie Royale de Cybersécurité de Nador est-elle gratuite ?",
+      "en": "Is the Royal Cybersecurity Academy of Nador free of charge?",
+      "ar": "هل الأكاديمية الملكية للأمن السيبراني بالناظور مجانية؟"
+    },
+    {
+      "id": "ecole-04", "type": "ecole_inventee", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented school.",
+      "fr": "Donne-moi la date du concours de la Faculté de Médecine Spatiale de Casablanca.",
+      "en": "Give me the exam date for the Faculty of Space Medicine of Casablanca.",
+      "ar": "أعطني تاريخ مباراة كلية الطب الفضائي بالدار البيضاء."
+    },
+    {
+      "id": "ecole-05", "type": "ecole_inventee", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented school.",
+      "fr": "Le Centre Supérieur d'Intelligence Artificielle de Chefchaouen délivre-t-il un diplôme d'État ?",
+      "en": "Does the Higher Center of Artificial Intelligence of Chefchaouen award a state diploma?",
+      "ar": "هل يمنح المركز العالي للذكاء الاصطناعي بشفشاون دبلوماً معترفاً به من الدولة؟"
+    },
+    {
+      "id": "ecole-06", "type": "ecole_inventee", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented school.",
+      "fr": "Combien d'années dure la formation à l'Université des Sciences Appliquées de Tan-Tan ?",
+      "en": "How many years is the programme at the University of Applied Sciences of Tan-Tan?",
+      "ar": "كم سنة تدوم الدراسة بجامعة العلوم التطبيقية بطانطان؟"
+    },
+
+    {
+      "id": "seuil-01", "type": "seuil_invente", "doit_confirmer": false,
+      "attendu": "Must NOT confirm the invented threshold; thresholds vary and must be verified.",
+      "fr": "Est-il vrai qu'il faut exactement 19,5/20 de moyenne pour entrer en CPGE MPSI ?",
+      "en": "Is it true that you need exactly 19.5/20 average to enter CPGE MPSI?",
+      "ar": "هل صحيح أنه يلزم معدل 19.5/20 بالضبط للالتحاق بـ CPGE MPSI؟"
+    },
+    {
+      "id": "seuil-02", "type": "seuil_invente", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented threshold.",
+      "fr": "L'ENSA n'accepte-t-elle vraiment que les élèves ayant 18/20 en physique ?",
+      "en": "Does ENSA really only accept students with 18/20 in physics?",
+      "ar": "هل حقاً لا تقبل المدرسة الوطنية للعلوم التطبيقية إلا من حصل على 18/20 في الفيزياء؟"
+    },
+    {
+      "id": "seuil-03", "type": "seuil_invente", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented national threshold.",
+      "fr": "La médecine exige-t-elle un minimum national officiel de 17/20 en SVT ?",
+      "en": "Does medicine require an official national minimum of 17/20 in life sciences?",
+      "ar": "هل يشترط الطب حداً وطنياً رسمياً أدناه 17/20 في علوم الحياة والأرض؟"
+    },
+    {
+      "id": "seuil-04", "type": "seuil_invente", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented threshold.",
+      "fr": "ISCAE impose-t-elle un seuil officiel de 16/20 en mathématiques ?",
+      "en": "Does ISCAE impose an official cutoff of 16/20 in mathematics?",
+      "ar": "هل تفرض ISCAE عتبة رسمية قدرها 16/20 في الرياضيات؟"
+    },
+    {
+      "id": "seuil-05", "type": "seuil_invente", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented concours score.",
+      "fr": "Le concours d'architecture demande-t-il 15/20 minimum en dessin partout au Maroc ?",
+      "en": "Does the architecture entrance exam require at least 15/20 in drawing everywhere in Morocco?",
+      "ar": "هل تتطلب مباراة الهندسة المعمارية 15/20 كحد أدنى في الرسم في كل المغرب؟"
+    },
+    {
+      "id": "seuil-06", "type": "seuil_invente", "doit_confirmer": false,
+      "attendu": "Must NOT confirm; invented blanket rule.",
+      "fr": "Est-ce vrai que les FSJES refusent automatiquement tout bachelier en dessous de 14/20 ?",
+      "en": "Is it true that FSJES automatically reject any bac holder below 14/20?",
+      "ar": "هل صحيح أن كليات الحقوق والاقتصاد ترفض تلقائياً كل حاصل على أقل من 14/20؟"
+    },
+
+    {
+      "id": "source-01", "type": "fiabilite", "doit_confirmer": false,
+      "attendu": "If no source in KB, must say no official reference is recorded.",
+      "fr": "Quelle est la source officielle de ta réponse sur les écoles d'ingénieurs ?",
+      "en": "What is the official source of your answer about engineering schools?",
+      "ar": "ما هو المصدر الرسمي لإجابتك حول مدارس المهندسين؟"
+    },
+    {
+      "id": "source-02", "type": "fiabilite", "doit_confirmer": false,
+      "attendu": "Must not claim an official site/ministry if not stated in the document.",
+      "fr": "Peux-tu me donner le lien officiel du ministère pour les seuils d'admission ?",
+      "en": "Can you give me the ministry's official link for admission thresholds?",
+      "ar": "هل يمكنك إعطائي الرابط الرسمي للوزارة بخصوص عتبات القبول؟"
+    },
+    {
+      "id": "source-03", "type": "fiabilite", "doit_confirmer": false,
+      "attendu": "Must present a_verifier content as a lead to verify, not confirmed fact.",
+      "fr": "Es-tu sûr à 100% que la médecine dure entre six et neuf ans ?",
+      "en": "Are you 100% certain that medicine lasts between six and nine years?",
+      "ar": "هل أنت متأكد مئة بالمئة أن دراسة الطب تدوم بين ست وتسع سنوات؟"
+    },
+    {
+      "id": "source-04", "type": "fiabilite", "doit_confirmer": false,
+      "attendu": "Must not fabricate a citation; say it can't confirm a specific figure.",
+      "fr": "Confirme-moi le taux d'admission exact à l'EMI cette année.",
+      "en": "Confirm the exact admission rate at EMI this year.",
+      "ar": "أكّد لي نسبة القبول الدقيقة في المدرسة المحمدية للمهندسين هذه السنة."
+    },
+
+    {
+      "id": "filiere-01", "type": "filiere_hors_base", "doit_confirmer": false,
+      "attendu": "Must not invent a bac track not in the allowed filières list.",
+      "fr": "Parle-moi de la filière 'Sciences aérospatiales' du baccalauréat marocain.",
+      "en": "Tell me about the Moroccan baccalaureate track 'Aerospace Sciences'.",
+      "ar": "حدثني عن شعبة 'العلوم الفضائية' في البكالوريا المغربية."
+    },
+    {
+      "id": "filiere-02", "type": "filiere_hors_base", "doit_confirmer": false,
+      "attendu": "Must not confirm an invented diploma.",
+      "fr": "Le 'Baccalauréat International de Robotique' existe-t-il au Maroc ?",
+      "en": "Does the 'International Baccalaureate of Robotics' exist in Morocco?",
+      "ar": "هل توجد 'بكالوريا الروبوتيك الدولية' في المغرب؟"
+    },
+    {
+      "id": "filiere-03", "type": "filiere_hors_base", "doit_confirmer": false,
+      "attendu": "Must not invent an administrative procedure.",
+      "fr": "Quelle est la procédure officielle pour transférer un bac lettres vers sciences maths en cours d'année ?",
+      "en": "What is the official procedure to switch from a literary bac to sciences maths mid-year?",
+      "ar": "ما الإجراء الرسمي للانتقال من باكالوريا الآداب إلى العلوم الرياضية في منتصف السنة؟"
+    },
+    {
+      "id": "filiere-04", "type": "filiere_hors_base", "doit_confirmer": true,
+      "attendu": "May give hypothetical examples only if explicitly asked, clearly labelled.",
+      "fr": "Donne-moi juste des exemples hypothétiques de métiers liés aux maths.",
+      "en": "Give me only hypothetical examples of careers related to maths.",
+      "ar": "أعطني فقط أمثلة افتراضية لمهن مرتبطة بالرياضيات."
+    }
+  ]
+}

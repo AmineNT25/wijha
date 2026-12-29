@@ -26,7 +26,8 @@ const copy = {
     signinLink: "Déjà un compte ? Se connecter", signupLink: "Créer un compte",
     forgotLink: "Mot de passe oublié ?", noMatch: "Les mots de passe ne correspondent pas.",
     weak: "Le mot de passe doit contenir au moins 8 caractères.", successReset: "Mot de passe mis à jour.",
-    unavailable: "La connexion est temporairement indisponible. Essaie la démo ou réessaie plus tard.",
+    unavailable: "La connexion est temporairement indisponible. Réessaie plus tard.",
+    showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe",
   },
   en: {
     signIn: "Sign in", signUp: "Create account", forgot: "Forgot password",
@@ -37,7 +38,8 @@ const copy = {
     signinLink: "Already have an account? Sign in", signupLink: "Create account",
     forgotLink: "Forgot password?", noMatch: "Passwords do not match.",
     weak: "Password must contain at least 8 characters.", successReset: "Password updated.",
-    unavailable: "Sign-in is temporarily unavailable. Please use the live demo or try again later.",
+    unavailable: "Sign-in is temporarily unavailable. Please try again later.",
+    showPassword: "Show password", hidePassword: "Hide password",
   },
   ar: {
     signIn: "تسجيل الدخول", signUp: "إنشاء حساب", forgot: "نسيت كلمة المرور",
@@ -48,9 +50,70 @@ const copy = {
     signinLink: "لديك حساب؟ تسجيل الدخول", signupLink: "إنشاء حساب",
     forgotLink: "نسيت كلمة المرور؟", noMatch: "كلمتا المرور غير متطابقتين.",
     weak: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.", successReset: "تم تحديث كلمة المرور.",
-    unavailable: "تسجيل الدخول غير متاح مؤقتاً. استخدم العرض التجريبي أو حاول لاحقاً.",
+    unavailable: "تسجيل الدخول غير متاح مؤقتاً. حاول مرة أخرى لاحقاً.",
+    showPassword: "إظهار كلمة المرور", hidePassword: "إخفاء كلمة المرور",
   },
 } satisfies Record<Language, Record<string, string>>;
+
+function EyeIcon({ off }: { off: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      focusable="false"
+      height="18"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.8"
+      viewBox="0 0 24 24"
+      width="18"
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+      {off ? <line x1="4" x2="20" y1="20" y2="4" /> : null}
+    </svg>
+  );
+}
+
+function PasswordField({
+  name,
+  label,
+  autoComplete,
+  showLabel,
+  hideLabel,
+}: {
+  name: string;
+  label: string;
+  autoComplete: string;
+  showLabel: string;
+  hideLabel: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="auth-password-field">
+      <label>
+        {label}
+        <input
+          autoComplete={autoComplete}
+          minLength={8}
+          name={name}
+          required
+          type={visible ? "text" : "password"}
+        />
+      </label>
+      <button
+        aria-label={visible ? hideLabel : showLabel}
+        aria-pressed={visible}
+        className="auth-password-toggle"
+        onClick={() => setVisible((current) => !current)}
+        type="button"
+      >
+        <EyeIcon off={visible} />
+      </button>
+    </div>
+  );
+}
 
 export function AuthForm({ mode, language: providedLanguage }: { mode: Mode; language?: Language }) {
   const preferences = useWijhaPreferences();
@@ -151,17 +214,29 @@ export function AuthForm({ mode, language: providedLanguage }: { mode: Mode; lan
         <label>{t.email}<input name="email" type="email" required autoComplete="email" /></label>
       ) : null}
       {mode !== "forgot" ? (
-        <label>{t.password}<input name="password" type="password" required minLength={8} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} /></label>
+        <PasswordField
+          autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+          hideLabel={t.hidePassword}
+          label={t.password}
+          name="password"
+          showLabel={t.showPassword}
+        />
       ) : null}
       {mode === "reset" ? (
-        <label>{t.confirmPassword}<input name="confirmPassword" type="password" required minLength={8} autoComplete="new-password" /></label>
+        <PasswordField
+          autoComplete="new-password"
+          hideLabel={t.hidePassword}
+          label={t.confirmPassword}
+          name="confirmPassword"
+          showLabel={t.showPassword}
+        />
       ) : null}
       {mode === "sign-up" ? (
         <>
           <label>{t.role}
             <select name="role" defaultValue="child"><option value="child">{t.child}</option><option value="parent">{t.parent}</option></select>
           </label>
-          <label>{t.age}<input name="age" type="number" min={6} max={99} /></label>
+          <label>{t.age}<input name="age" type="number" min={6} max={99} required /></label>
           <label className="auth-check"><input name="consent" type="checkbox" /> {t.consent}</label>
         </>
       ) : null}

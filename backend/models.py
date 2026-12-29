@@ -7,6 +7,7 @@ from sqlalchemy import (
     Enum,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -221,6 +222,32 @@ class UserCareerInteraction(Base):
 
     user = relationship("User", back_populates="career_interactions")
     career = relationship("Career", back_populates="user_interactions")
+
+
+class RateLimitHit(Base):
+    """One row per rate-limited action (chat, report upload) per user.
+
+    Stored in the shared database so the limit is enforced across every backend
+    instance, not just the process that served the previous request.
+    """
+
+    __tablename__ = "rate_limit_hits"
+    __table_args__ = (
+        Index("ix_rate_limit_user_action_time", "user_id", "action", "created_at"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    action = Column(String(40), nullable=False)
+    created_at = Column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
 
 
 class AssistantMessage(Base):

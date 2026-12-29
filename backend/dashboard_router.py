@@ -1,5 +1,8 @@
+import os
 import unicodedata
 from typing import Optional
+
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -12,7 +15,7 @@ from models import (
     UserCareerInteraction,
     UserInterest,
 )
-from service import get_current_user
+from service import get_current_user, llm_auth_headers
 
 router = APIRouter(tags=["WIJHA Dashboard, Intérêts & Métiers"])
 
@@ -25,36 +28,132 @@ def _normalize_subject(text: str) -> str:
     return text.strip().lower()
 
 
-def _match_score(
-    career: "Career",
-    subject_avg: dict[str, float],
-    overall_avg: float,
-) -> float:
-    """Heuristic compatibility (0-100) from the student's grades.
+# --- Engine B: filiere recommendations via the LLM /recommander service ------
+# The dashboard's career/path recommendations come from the richer scoring
+# engine (llm/src/scoring.py), called over HTTP with avec_explication=False so
+# it runs the deterministic Python scoring only (no language-model call).
 
-    Combines how the student performs in the career's required subjects with
-    their overall average, plus a small bonus when the average clears the
-    career's recommended minimum. Returns a sensible value even with no grades.
-    """
-    required = [
-        s.strip() for s in (career.required_subjects or "").split(",") if s.strip()
-    ]
-    matched: list[float] = []
-    for req in required:
-        req_n = _normalize_subject(req)
-        for subject_n, value in subject_avg.items():
-            if req_n and (req_n in subject_n or subject_n in req_n):
-                matched.append(value)
-                break
+# Free-text subject names -> the note keys the scoring engine expects.
+_SUBJECT_KEYS = {
+    "math": "mathematiques", "maths": "mathematiques", "mathematique": "mathematiques",
+    "mathematiques": "mathematiques",
+    "physique": "physique", "physique chimie": "physique", "physique-chimie": "physique",
+    "pc": "physique",
+    "svt": "svt", "sciences de la vie et de la terre": "svt", "sciences de la vie": "svt",
+    "francais": "francais", "arabe": "arabe", "anglais": "anglais",
+    "histoire": "histoire_geo", "geographie": "histoire_geo",
+    "histoire geographie": "histoire_geo", "histoire-geo": "histoire_geo",
+    "histoire geo": "histoire_geo", "histoire_geo": "histoire_geo",
+    "informatique": "informatique", "info": "informatique",
+    "technologie": "technologie", "techno": "technologie",
+}
 
-    overall_fit = (overall_avg / 20.0) if overall_avg else 0.5
-    subject_fit = (sum(matched) / len(matched) / 20.0) if matched else overall_fit
+# Free-text interest categories -> the detailed interest keys the engine knows.
+_INTEREST_KEYS = {
+    "programmation": "programmation", "cybersecurite": "cybersecurite",
+    "sciences": "sciences", "science": "sciences",
+    "sante": "sante", "electronique": "electronique",
+    "commerce": "commerce", "langues": "langues", "langue": "langues",
+    "creativite": "creativite",
+    "societe": "societe", "droit et societe": "societe", "droit": "societe",
+}
 
-    raw = 0.65 * subject_fit + 0.35 * overall_fit
-    if overall_avg and overall_avg >= career.min_average_recommended:
-        raw += 0.05
+_CAREER_COLORS = ("#C8E028", "#F47920", "#4E74E8")
 
-    return float(round(min(0.98, max(0.35, raw)) * 100))
+
+def _student_notes_on_20(results: list[SchoolResult]) -> dict[str, float]:
+    """Map stored subjects to scoring keys, averaged and normalised to /20."""
+    buckets: dict[str, list[float]] = {}
+    for r in results:
+        if r.max_grade and r.max_grade > 0:
+            key = _SUBJECT_KEYS.get(_normalize_subject(r.subject))
+            if key:
+                buckets.setdefault(key, []).append((r.grade / r.max_grade) * 20)
+    return {k: round(sum(v) / len(v), 2) for k, v in buckets.items() if v}
+
+
+def _student_interests_1_5(interests: list[UserInterest]) -> dict[str, float]:
+    """Map stored interests (0-100) to scoring keys on the engine's 1-5 scale."""
+    out: dict[str, float] = {}
+    for i in interests:
+        key = _INTEREST_KEYS.get(_normalize_subject(i.category))
+        if key:
+            clamped = max(0, min(100, i.score))
+            out[key] = round(1 + (clamped / 100) * 4, 2)  # 0 -> 1.0, 100 -> 5.0
+    return out
+
+
+def _niveau_from_profile(profile) -> str:
+    level = _normalize_subject(getattr(profile, "school_level", "") or "")
+    if "college" in level:
+        return "college"
+    if "super" in level or "universit" in level:
+        return "superieur"
+    return "lycee"
+
+
+def _recommander_filieres(
+    notes: dict[str, float],
+    interets: dict[str, float],
+    niveau: str,
+) -> list[dict]:
+    """Ask the LLM service to rank filieres; return [] if it is unavailable."""
+    base_url = os.getenv("LLM_API_BASE_URL", "").rstrip("/")
+    if not base_url:
+        return []
+    try:
+        response = httpx.post(
+            f"{base_url}/recommander",
+            json={
+                "notes": notes,
+                "interets": interets,
+                "niveau": niveau,
+                "nombre": 8,
+                "avec_explication": False,
+            },
+            headers=llm_auth_headers(),
+            timeout=float(os.getenv("DASHBOARD_LLM_TIMEOUT_SECONDS", "15")),
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except (httpx.HTTPError, ValueError):
+        return []
+    recommandations = payload.get("recommandations") if isinstance(payload, dict) else None
+    return recommandations if isinstance(recommandations, list) else []
+
+
+def _filieres_to_careers(recommandations: list[dict]) -> list[dict]:
+    """Shape ranked filieres into the dashboard's career card contract."""
+    careers: list[dict] = []
+    index = 0
+    for rec in recommandations:
+        score = rec.get("score")
+        if not isinstance(score, (int, float)):
+            continue  # skip filieres with insufficient data
+        name = str(rec.get("nom") or "")
+        metier_names = [
+            str(m.get("nom")) for m in (rec.get("metiers") or []) if m.get("nom")
+        ]
+        description = (
+            "Métiers : " + ", ".join(metier_names[:4]) if metier_names else ""
+        )
+        careers.append(
+            {
+                "id": f"filiere_{rec.get('id')}",
+                "title": name,
+                "category": "Filière",
+                "initials": "".join(w[0] for w in name.split()[:2]).upper(),
+                "match": score,
+                "studyYears": 0,
+                "description": description,
+                "longDescription": description,
+                "color": _CAREER_COLORS[index % len(_CAREER_COLORS)],
+                "isDiscovered": False,
+                "isFavorite": False,
+            }
+        )
+        index += 1
+    return careers
 
 
 
@@ -237,24 +336,10 @@ def list_careers(
         .all()
     }
 
-    results = (
-        db.query(SchoolResult)
-        .filter(SchoolResult.user_id == current_user.id)
-        .all()
-    )
-    subject_scores: dict[str, list[float]] = {}
-    for result in results:
-        if result.max_grade and result.max_grade > 0:
-            subject_scores.setdefault(_normalize_subject(result.subject), []).append(
-                (result.grade / result.max_grade) * 20
-            )
-    subject_avg = {
-        name: sum(scores) / len(scores)
-        for name, scores in subject_scores.items()
-        if scores
-    }
-    overall_avg = _compute_average(results)[0]
-
+    # The career catalogue no longer computes a grade-based match here; path
+    # recommendations and their scores come from the LLM filiere engine via
+    # /api/v1/dashboard. This endpoint reports only the stored interaction
+    # match (0 by default).
     output: list[CareerOut] = []
     for c in careers:
         inter = interactions_map.get(c.id)
@@ -269,7 +354,7 @@ def list_careers(
                 min_average_recommended=c.min_average_recommended,
                 is_discovered=inter.is_discovered if inter else False,
                 is_favorite=inter.is_favorite if inter else False,
-                match_score=_match_score(c, subject_avg, overall_avg),
+                match_score=inter.match_score if inter else 0.0,
             )
         )
     return output
@@ -382,34 +467,25 @@ def get_frontend_dashboard(
                 (result.grade / result.max_grade) * 20
             )
 
-    subject_avg = {
-        _normalize_subject(name): sum(scores) / len(scores)
-        for name, scores in subject_scores.items()
-        if scores
-    }
-    overall_avg = round(
-        sum(result.grade / result.max_grade * 20 for result in results if result.max_grade > 0)
-        / max(1, sum(1 for result in results if result.max_grade > 0)),
-        2,
-    )
-    ranked_careers = sorted(
-        (
-            (_match_score(career, subject_avg, overall_avg), career)
-            for career in db.query(Career).all()
-        ),
-        key=lambda pair: pair[0],
-        reverse=True,
-    )
+    overall_avg = _compute_average(results)[0]
 
     profile = current_user.profile
     full_name = profile.full_name if profile else ""
+
+    # Engine B: rank academic filieres from grades + interests + level.
+    recommandations = _recommander_filieres(
+        _student_notes_on_20(results),
+        _student_interests_1_5(interests),
+        _niveau_from_profile(profile),
+    )
+    careers = _filieres_to_careers(recommandations)
+
     completion, _ = _compute_profile_completion(
         current_user,
         results_count=len(results),
         interests_count=len(interests),
         discovered_count=len(discovered_ids),
     )
-    colors = ("#C8E028", "#F47920", "#4E74E8")
 
     return {
         "user": {
@@ -419,7 +495,7 @@ def get_frontend_dashboard(
         },
         "profileCompletion": completion,
         "average": overall_avg,
-        "discoveredCareers": len(discovered_ids),
+        "discoveredCareers": len(careers),
         "favoritesCount": len(favorite_ids),
         "interests": [
             {"name": interest.category, "score": interest.score}
@@ -433,22 +509,5 @@ def get_frontend_dashboard(
             }
             for name, scores in subject_scores.items()
         ],
-        "careers": [
-            {
-                "id": f"career_{career.id}",
-                "title": career.title,
-                "category": career.domain,
-                "initials": "".join(
-                    word[0] for word in career.title.split()[:2]
-                ).upper(),
-                "match": score,
-                "studyYears": 0,
-                "description": career.description or "",
-                "longDescription": career.description or "",
-                "color": colors[index % len(colors)],
-                "isDiscovered": career.id in discovered_ids,
-                "isFavorite": career.id in favorite_ids,
-            }
-            for index, (score, career) in enumerate(ranked_careers)
-        ],
+        "careers": careers,
     }

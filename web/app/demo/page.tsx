@@ -1,14 +1,7 @@
-import React, { Suspense } from "react";
-import { WijhaSpacesApp } from "@/components/spaces/WijhaSpacesApp";
+import { redirect } from "next/navigation";
 
+// The interactive demo has been removed. Any lingering link to /demo now
+// sends visitors to the landing page.
 export default function DemoPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="state-screen">Preparing the WIJHA demo…</div>
-      }
-    >
-      <WijhaSpacesApp demoMode />
-    </Suspense>
-  );
+  redirect("/");
 }
