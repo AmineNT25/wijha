@@ -14,6 +14,16 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/session")
 _jwks_clients: dict[str, PyJWKClient] = {}
 
 
+def llm_auth_headers() -> dict[str, str]:
+    """Shared-secret header sent to the LLM service (empty if unconfigured).
+
+    The LLM service rejects protected calls unless they carry the matching
+    X-LLM-API-Key header, so the backend attaches it to every outbound call.
+    """
+    api_key = os.getenv("LLM_API_KEY", "")
+    return {"X-LLM-API-Key": api_key} if api_key else {}
+
+
 def _verify_supabase_token(token: str) -> dict:
     supabase_url = (os.getenv("SUPABASE_URL") or "").rstrip("/")
     if not supabase_url:

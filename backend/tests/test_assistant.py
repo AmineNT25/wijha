@@ -56,6 +56,21 @@ def test_chat_chemin_ia(client, monkeypatch):
     assert ("assistant", "Voici des pistes.") in roles
 
 
+def test_chat_transmet_la_cle_api(client, monkeypatch):
+    """Le backend joint l'en-tête secret X-LLM-API-Key à l'appel sortant."""
+    monkeypatch.setenv("LLM_API_KEY", "secret-partage")
+    captures = {}
+
+    def fake_post(url, **kwargs):
+        captures["headers"] = kwargs.get("headers")
+        return FauxReponse({"reponse": "Voici des pistes.", "secours": False})
+
+    _patch_post(monkeypatch, fake_post)
+    reponse = client.post("/assistant/chat", json={"message": "Bonjour", "language": "fr"})
+    assert reponse.status_code == 200
+    assert captures["headers"]["X-LLM-API-Key"] == "secret-partage"
+
+
 def test_chat_mode_fallback_depuis_le_service_ia(client, monkeypatch):
     _patch_post(
         monkeypatch,

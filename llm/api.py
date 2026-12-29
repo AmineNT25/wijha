@@ -3,12 +3,14 @@
 Lancement :  uvicorn api:app --reload --port 8000
 Documentation interactive : http://localhost:8000/docs
 """
+import hmac
 import os
 import tempfile
 from typing import Literal
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Security, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
 from src.ai_explainer import conseils_secours, generer_conseils
@@ -22,10 +24,44 @@ app = FastAPI(title="WIJHA – IA d'orientation", version="0.1")
 
 app.include_router(front_router)
 
-# Démo uniquement : à restreindre à l'adresse du front-end en production.
+# Shared-secret authentication. The backend (and only the backend) is expected
+# to call the protected endpoints with the X-LLM-API-Key header. /sante stays
+# open so that infrastructure health checks keep working.
+API_KEY_HEADER = "X-LLM-API-Key"
+_api_key_scheme = APIKeyHeader(name=API_KEY_HEADER, auto_error=False)
+
+
+def exiger_cle_api(cle_fournie: str | None = Security(_api_key_scheme)) -> None:
+    """Reject the request unless it carries the shared secret.
+
+    Fails closed: if LLM_API_KEY is unset in the environment, every protected
+    endpoint is refused rather than left open.
+    """
+    cle_attendue = os.getenv("LLM_API_KEY")
+    if not cle_attendue:
+        raise HTTPException(
+            status_code=503,
+            detail="LLM API authentication is not configured.",
+        )
+    if not cle_fournie or not hmac.compare_digest(cle_fournie, cle_attendue):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing API key.",
+        )
+
+
+def _origines_cors() -> list[str]:
+    """Comma-separated allowlist from CORS_ALLOWED_ORIGINS (empty by default)."""
+    brut = os.getenv("CORS_ALLOWED_ORIGINS", "")
+    return [origine.strip() for origine in brut.split(",") if origine.strip()]
+
+
+# No wildcard: only the origins explicitly listed in CORS_ALLOWED_ORIGINS are
+# allowed. With the variable unset the list is empty and no cross-origin
+# browser request is permitted.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_origines_cors(),
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -85,7 +121,7 @@ def sante():
     return {"statut": "ok"}
 
 
-@app.post("/recommander")
+@app.post("/recommander", dependencies=[Depends(exiger_cle_api)])
 def api_recommander(d: DemandeRecommandation):
     try:
         resultats = recommander(
@@ -120,7 +156,7 @@ def api_recommander(d: DemandeRecommandation):
             "source_explication": source}
 
 
-@app.post("/chat")
+@app.post("/chat", dependencies=[Depends(exiger_cle_api)])
 def api_chat(d: DemandeChat):
     historique = list(d.historique)
     profil = dict(d.profil or {})
@@ -135,7 +171,7 @@ def api_chat(d: DemandeChat):
                 "historique": d.historique, "secours": True}
 
 
-@app.post("/bulletin")
+@app.post("/bulletin", dependencies=[Depends(exiger_cle_api)])
 async def api_bulletin(fichier: UploadFile = File(...)):
     if not (fichier.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=422, detail="Le fichier doit être un PDF.")

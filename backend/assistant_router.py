@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import AssistantMessage, SchoolResult, User, UserInterest
-from service import get_current_user
+from service import get_current_user, llm_auth_headers
 
 router = APIRouter(prefix="/assistant", tags=["WIJHA Assistant IA"])
 compat_router = APIRouter(prefix="/api/v1/assistant", tags=["WIJHA Assistant IA"])
@@ -93,6 +93,7 @@ def chat_with_assistant(
                     "profil": profile_context,
                     "language": payload.language,
                 },
+                headers=llm_auth_headers(),
                 timeout=float(os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "190")),
             )
             response.raise_for_status()

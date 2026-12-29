@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import SchoolResult, User, UserCareerInteraction, UserInterest
-from service import get_current_user
+from service import get_current_user, llm_auth_headers
 
 router = APIRouter(prefix="/reports", tags=["WIJHA Rapports d'évolution"])
 compat_router = APIRouter(prefix="/api/v1", tags=["WIJHA Frontend compatibility"])
@@ -155,6 +155,7 @@ async def analyze_school_report(
                         "application/pdf",
                     )
                 },
+                headers=llm_auth_headers(),
             )
             response.raise_for_status()
     except httpx.TimeoutException as error:
