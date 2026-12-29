@@ -1980,3 +1980,17 @@
     gap: 6px;
   }
 }
+
+/* Assistant history load states */
+.message-loading,
+.message-empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.message-history-error {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}

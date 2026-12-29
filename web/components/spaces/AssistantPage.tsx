@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { localized, spaceCopy } from "@/data/spacesCopy";
 import { careerApi } from "@/services/careerApi";
 import type { Language } from "@/types/career";
@@ -24,6 +24,29 @@ export function AssistantPage({
   const [thread, setThread] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
+  const [historyStatus, setHistoryStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+
+  const loadHistory = useCallback(async () => {
+    setHistoryStatus("loading");
+    try {
+      const items = await careerApi.getAssistantHistory();
+      setThread(
+        items.map((item) => ({
+          from: item.role === "assistant" ? "assistant" : "user",
+          text: item.content,
+        })),
+      );
+      setHistoryStatus("ready");
+    } catch {
+      setHistoryStatus("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
 
   const welcomeMessage = localized(
     language,
@@ -128,17 +151,59 @@ export function AssistantPage({
               )}
             </small>
           </div>
-          <div className="messages" aria-live="polite">
-            {conversation.map((item, index) => (
-              <p className={item.from} key={`${item.from}-${index}`}>
-                {item.text}
+          <div className="messages" aria-live="polite" aria-busy={historyStatus === "loading"}>
+            {historyStatus === "loading" ? (
+              <p className="assistant message-loading">
+                {localized(
+                  language,
+                  "Chargement de ta conversation…",
+                  "Loading your conversation…",
+                  "جارٍ تحميل محادثتك…",
+                )}
               </p>
-            ))}
-            {error ? <p className="assistant message-error">{error}</p> : null}
+            ) : historyStatus === "error" ? (
+              <div className="message-history-error">
+                <p className="assistant message-error">
+                  {localized(
+                    language,
+                    "Impossible de charger l’historique.",
+                    "Could not load your history.",
+                    "تعذّر تحميل سجل المحادثة.",
+                  )}
+                </p>
+                <button
+                  className="secondary-button"
+                  onClick={() => void loadHistory()}
+                  type="button"
+                >
+                  {localized(language, "Réessayer", "Retry", "إعادة المحاولة")}
+                </button>
+              </div>
+            ) : (
+              <>
+                {conversation.map((item, index) => (
+                  <p className={item.from} key={`${item.from}-${index}`}>
+                    {item.text}
+                  </p>
+                ))}
+                {thread.length === 0 ? (
+                  <p className="message-empty">
+                    {localized(
+                      language,
+                      "Aucun message pour l’instant. Pose ta première question.",
+                      "No messages yet. Ask your first question.",
+                      "لا توجد رسائل بعد. اطرح سؤالك الأول.",
+                    )}
+                  </p>
+                ) : null}
+                {error ? <p className="assistant message-error">{error}</p> : null}
+              </>
+            )}
           </div>
           <div className="message-form">
             <input
               aria-label={t.message}
+              disabled={historyStatus === "loading"}
               onChange={(event) => setMessage(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") void sendMessage();
@@ -147,7 +212,7 @@ export function AssistantPage({
               value={message}
             />
             <button
-              disabled={isSending}
+              disabled={isSending || historyStatus === "loading"}
               onClick={() => void sendMessage()}
               type="button"
             >

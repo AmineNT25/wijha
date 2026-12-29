@@ -83,6 +83,11 @@ export const careerApi = {
     });
   },
 
+  async getAssistantHistory(): Promise<{ role: string; content: string }[]> {
+    if (!API_BASE_URL) return [];
+    return request<{ role: string; content: string }[]>("/assistant/history");
+  },
+
   async sendAssistantMessage(
     message: string,
     language: Language,
