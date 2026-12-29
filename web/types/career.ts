@@ -49,5 +49,19 @@ export interface SchoolReportAnalysis {
   jobId: string;
   status: "review_required";
   notes: Record<string, number>;
+  maxGrade: number;
+  existingSubjects: string[];
   validated: false;
+}
+
+export interface ReviewGrade {
+  subject: string;
+  grade: number;
+  maxGrade: number;
+}
+
+export interface ConfirmReportResult {
+  status: "saved";
+  saved: Record<string, number>;
+  validated: true;
 }

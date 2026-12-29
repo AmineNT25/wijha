@@ -1,7 +1,9 @@
 import * as SecureStore from "expo-secure-store";
 
 import type {
+  ConfirmReportResult,
   DashboardData,
+  ReviewGrade,
   SchoolReportAnalysis,
   SchoolReportAsset,
 } from "@/src/api/contracts";
@@ -109,6 +111,21 @@ export const careerApi = {
     formData.append("file", file, asset.name);
     return request<SchoolReportAnalysis>("/api/v1/school-reports", {
       body: formData,
+      method: "POST",
+    });
+  },
+
+  async confirmSchoolReport(
+    grades: ReviewGrade[],
+  ): Promise<ConfirmReportResult> {
+    return request<ConfirmReportResult>("/api/v1/school-reports/confirm", {
+      body: JSON.stringify({
+        grades: grades.map((g) => ({
+          subject: g.subject,
+          grade: g.grade,
+          max_grade: g.maxGrade,
+        })),
+      }),
       method: "POST",
     });
   },

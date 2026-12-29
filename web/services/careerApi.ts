@@ -1,6 +1,8 @@
 import type {
+  ConfirmReportResult,
   DashboardData,
   Language,
+  ReviewGrade,
   SchoolReportAnalysis,
 } from "@/types/career";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
@@ -59,6 +61,24 @@ export const careerApi = {
     formData.append("file", file);
     return request<SchoolReportAnalysis>("/api/v1/school-reports", {
       body: formData,
+      method: "POST",
+    });
+  },
+
+  async confirmSchoolReport(
+    grades: ReviewGrade[],
+  ): Promise<ConfirmReportResult> {
+    if (!API_BASE_URL) {
+      throw new Error("Connect the WIJHA backend to save grades.");
+    }
+    return request<ConfirmReportResult>("/api/v1/school-reports/confirm", {
+      body: JSON.stringify({
+        grades: grades.map((g) => ({
+          subject: g.subject,
+          grade: g.grade,
+          max_grade: g.maxGrade,
+        })),
+      }),
       method: "POST",
     });
   },

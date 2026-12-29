@@ -1876,3 +1876,107 @@
     overflow-x: hidden;
   }
 }
+
+/* =========================================================
+   School report review screen (import -> edit -> confirm)
+   ========================================================= */
+.report-review {
+  margin: 0 0 20px;
+}
+
+.review-table {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) 90px 90px 44px;
+  gap: 10px;
+  align-items: center;
+}
+
+.review-head {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.review-actions-col {
+  text-align: center;
+}
+
+.review-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.review-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.review-replace-badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  color: #92400e;
+  background: color-mix(in srgb, var(--orange) 18%, var(--surface));
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.review-remove {
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+  color: #b4232a;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, #b4232a 40%, var(--line));
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.review-controls {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.review-controls-main {
+  display: flex;
+  gap: 10px;
+}
+
+.review-error {
+  margin: 12px 0 0;
+  color: #b4232a;
+  font-size: 13px;
+}
+
+.review-saved {
+  color: #1b7f4d;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .review-row {
+    grid-template-columns: minmax(0, 1fr) 70px 70px 40px;
+    gap: 6px;
+  }
+}
