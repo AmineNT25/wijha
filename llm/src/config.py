@@ -17,6 +17,8 @@ KNOWLEDGE_DIR = DATA_DIR / "connaissances"
 # Configuration du modèle IA (Google Gemini)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+# Multilingual embedding model for semantic knowledge-base retrieval.
+GEMINI_EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001")
 
 # Conservé pour compatibilité (ancien backend local Ollama, désormais inutilisé)
 OLLAMA_URL = os.getenv(

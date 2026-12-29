@@ -11,6 +11,7 @@ from google.genai import types
 from src.config import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
+    GEMINI_EMBEDDING_MODEL,
     AI_TEMPERATURE,
     AI_TIMEOUT,
 )
@@ -74,6 +75,26 @@ def generer_texte(
         ) from erreur
 
     return (reponse.text or "").strip()
+
+
+def generer_embeddings(textes: list[str]) -> list[list[float]]:
+    """Renvoie les vecteurs d'embedding (multilingues) pour une liste de textes."""
+    client = _get_client()
+    try:
+        reponse = client.models.embed_content(
+            model=GEMINI_EMBEDDING_MODEL,
+            contents=textes,
+        )
+    except Exception as erreur:  # noqa: BLE001
+        raise RuntimeError(
+            f"Impossible de calculer les embeddings Gemini : {erreur}"
+        ) from erreur
+    return [list(e.values) for e in reponse.embeddings]
+
+
+def generer_embedding(texte: str) -> list[float]:
+    """Renvoie le vecteur d'embedding d'un seul texte."""
+    return generer_embeddings([texte])[0]
 
 
 def generer_texte_flux(

@@ -126,27 +126,6 @@ def formater_document(article: dict[str, Any]) -> str:
     )
 
 
-def _traduire_pour_recherche(texte: str) -> str:
-    """Traduit la question en français pour interroger la base (française).
-
-    La base de connaissances est en français et la recherche se fait par
-    mots-clés. Pour une question posée dans une autre langue, on la traduit
-    d'abord afin de retrouver les bons documents. En cas d'échec, on renvoie
-    la question d'origine : la recherche est moins précise mais ne bloque pas.
-    """
-    try:
-        prompt = (
-            "Traduis en français la question d'orientation suivante. "
-            "Conserve les noms de métiers, de filières et d'établissements. "
-            "Réponds uniquement par la traduction, sans guillemets ni "
-            f"explication.\n\nQuestion : {texte}"
-        )
-        traduction = (generer_texte(prompt, max_tokens=120) or "").strip()
-        return traduction or texte
-    except Exception:
-        return texte
-
-
 def _consignes_reponse(language: str) -> str:
     response_language = {
         "fr": "Réponds en français simple et structuré.",
@@ -181,12 +160,10 @@ def _consignes_reponse(language: str) -> str:
 - Utilise des phrases complètes et termine correctement ta réponse."""
 
 
-def _contexte_documents(question: str, language: str) -> tuple[str, str]:
-    requete_recherche = question
-    if language != "fr":
-        requete_recherche = _traduire_pour_recherche(question)
-
-    articles = rechercher_connaissances(requete_recherche, limite=5)
+def _contexte_documents(question: str) -> tuple[str, str]:
+    # Recherche sémantique multilingue : la question est utilisée telle quelle,
+    # quelle que soit sa langue (plus de traduction préalable).
+    articles = rechercher_connaissances(question, limite=5)
 
     if articles:
         contexte = "\n\n".join(formater_document(a) for a in articles)
@@ -215,7 +192,7 @@ def construire_system_instruction(
     ni la question n'y figurent (ils sont passés comme contenu de conversation).
     """
     language = (profil or {}).get("language", "fr")
-    statut_documents, contexte = _contexte_documents(question, language)
+    statut_documents, contexte = _contexte_documents(question)
 
     return f"""{SYSTEM_PROMPT}
 

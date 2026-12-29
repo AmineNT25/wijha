@@ -7,9 +7,13 @@ questions sur les métiers. **L'IA conseille, l'élève décide.**
 ## Fonctionnement
 - **Recommandation** : un calcul transparent combine les notes (coefficients
   par filière) et les intérêts. Le résultat est reproductible.
-- **Explications et chat** : un modèle de langage local (Ollama, `qwen3.5:4b`)
-  explique les résultats et répond à partir d'une base de connaissances
-  (`data/connaissances/`), avec un statut de fiabilité pour chaque document.
+- **Explications et chat** : un modèle de langage explique les résultats et
+  répond à partir d'une base de connaissances (`data/connaissances/`), avec un
+  statut de fiabilité pour chaque document. La recherche de documents est
+  **sémantique et multilingue** (embeddings Gemini, `GEMINI_EMBEDDING_MODEL`,
+  mis en cache) : une question en FR/EN/AR retrouve les bons documents sans
+  traduction préalable. En l'absence de clé API, un repli par mots-clés
+  s'applique.
 - **Bulletins** : lecture des bulletins PDF contenant du texte (pas les photos).
 - **Données** : le modèle tourne sur l'ordinateur ; rien n'est envoyé à un tiers.
 
