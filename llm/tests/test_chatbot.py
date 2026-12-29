@@ -82,6 +82,30 @@ def test_prompt_contient_historique():
     assert "Bonjour !" in prompt
 
 
+def test_system_instruction_contient_les_regles_sans_la_question():
+    system = chatbot.construire_system_instruction(
+        "Quelle filière après le tronc commun ?",
+        profil={"language": "fr"},
+    )
+    # Les règles et données de référence sont présentes...
+    assert "REGLES STRICTES DE FIABILITE" in system
+    assert "FILIERES DU LYCEE" in system
+    assert "Réponds en français simple et structuré." in system
+    # ...mais ni la question ni l'historique n'y figurent.
+    assert "Quelle filière après le tronc commun ?" not in system
+
+
+def test_contents_mappe_les_roles_et_termine_par_la_question():
+    historique = [
+        {"role": "user", "content": "Bonjour"},
+        {"role": "assistant", "content": "Salut !"},
+    ]
+    contents = chatbot.construire_contents("Et après le bac ?", historique)
+    assert contents[0] == {"role": "user", "parts": [{"text": "Bonjour"}]}
+    assert contents[1] == {"role": "model", "parts": [{"text": "Salut !"}]}
+    assert contents[-1] == {"role": "user", "parts": [{"text": "Et après le bac ?"}]}
+
+
 def test_envoyer_message_enregistre_question_et_reponse(monkeypatch):
     historique = []
 

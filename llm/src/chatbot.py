@@ -1,7 +1,7 @@
 import json
 from typing import Any
 
-from src.gemini_client import generer_texte
+from src.gemini_client import generer_texte, generer_texte_flux
 from src.knowledge_base import rechercher_connaissances
 from src.conversation import ajouter_message
 from src.data_loader import charger_orientation_lycee
@@ -147,67 +147,14 @@ def _traduire_pour_recherche(texte: str) -> str:
         return texte
 
 
-def construire_prompt(
-    question: str,
-    profil: dict[str, Any] | None = None,
-    historique: list[dict[str, str]] | None = None,
-) -> str:
-    language = (profil or {}).get("language", "fr")
+def _consignes_reponse(language: str) -> str:
     response_language = {
         "fr": "Réponds en français simple et structuré.",
         "en": "Reply in clear, simple English.",
         "ar": "أجب باللغة العربية الفصحى المبسطة والواضحة.",
     }.get(language, "Réponds en français simple et structuré.")
 
-    requete_recherche = question
-    if language != "fr":
-        requete_recherche = _traduire_pour_recherche(question)
-
-    articles = rechercher_connaissances(requete_recherche, limite=5)
-
-    if articles:
-        documents = [
-            formater_document(article)
-            for article in articles
-        ]
-
-        contexte = "\n\n".join(documents)
-
-        statut_documents = (
-            f"{len(articles)} document(s) trouvé(s). "
-            "Respecte exactement leur source et leur statut."
-        )
-    else:
-        contexte = "Aucun document pertinent n'a été trouvé."
-
-        statut_documents = (
-            "Aucun document pertinent n'a été trouvé. "
-            "Ne présente aucune règle spécifique au Maroc "
-            "comme une information vérifiée."
-        )
-
-    return f"""
-{SYSTEM_PROMPT}
-
-STATUT DES DOCUMENTS :
-{statut_documents}
-
-DOCUMENTS DE LA BASE DE CONNAISSANCES :
-{contexte}
-
-FILIERES DU LYCEE (les seules que tu peux citer) :
-{FILIERES_VALIDES}
-
-PROFIL DE L'ELEVE :
-{json.dumps(profil or {}, ensure_ascii=False, indent=2)}
-
-HISTORIQUE DE LA CONVERSATION :
-{json.dumps(historique or [], ensure_ascii=False, indent=2)}
-
-QUESTION DE L'ELEVE :
-{question}
-
-CONSIGNES POUR TA REPONSE :
+    return f"""CONSIGNES POUR TA REPONSE :
 - {response_language}
 - Rédige TOUTE ta réponse dans cette langue uniquement, y compris les
   rappels et avertissements. Ne mélange jamais plusieurs langues.
@@ -231,23 +178,106 @@ CONSIGNES POUR TA REPONSE :
   le demande.
 - Si les informations sont insuffisantes, reconnais-le clairement.
 - Sépare les conseils généraux des informations documentées.
-- Utilise des phrases complètes et termine correctement ta réponse.
-"""
+- Utilise des phrases complètes et termine correctement ta réponse."""
+
+
+def _contexte_documents(question: str, language: str) -> tuple[str, str]:
+    requete_recherche = question
+    if language != "fr":
+        requete_recherche = _traduire_pour_recherche(question)
+
+    articles = rechercher_connaissances(requete_recherche, limite=5)
+
+    if articles:
+        contexte = "\n\n".join(formater_document(a) for a in articles)
+        statut = (
+            f"{len(articles)} document(s) trouvé(s). "
+            "Respecte exactement leur source et leur statut."
+        )
+    else:
+        contexte = "Aucun document pertinent n'a été trouvé."
+        statut = (
+            "Aucun document pertinent n'a été trouvé. "
+            "Ne présente aucune règle spécifique au Maroc "
+            "comme une information vérifiée."
+        )
+    return statut, contexte
+
+
+def construire_system_instruction(
+    question: str,
+    profil: dict[str, Any] | None = None,
+) -> str:
+    """Les règles et les données de référence, séparées de la conversation.
+
+    Contient le rôle, les règles de fiabilité, les documents retrouvés, les
+    filières autorisées, le profil et les consignes de réponse. Ni l'historique
+    ni la question n'y figurent (ils sont passés comme contenu de conversation).
+    """
+    language = (profil or {}).get("language", "fr")
+    statut_documents, contexte = _contexte_documents(question, language)
+
+    return f"""{SYSTEM_PROMPT}
+
+STATUT DES DOCUMENTS :
+{statut_documents}
+
+DOCUMENTS DE LA BASE DE CONNAISSANCES :
+{contexte}
+
+FILIERES DU LYCEE (les seules que tu peux citer) :
+{FILIERES_VALIDES}
+
+PROFIL DE L'ELEVE :
+{json.dumps(profil or {}, ensure_ascii=False, indent=2)}
+
+{_consignes_reponse(language)}"""
+
+
+def construire_contents(
+    question: str,
+    historique: list[dict[str, str]] | None = None,
+) -> list[dict[str, Any]]:
+    """Construit les tours de conversation (historique puis question).
+
+    Chaque message devient un tour Gemini ; le rôle "assistant" est traduit en
+    "model". La question de l'élève est le dernier tour utilisateur.
+    """
+    tours: list[dict[str, Any]] = []
+    for message in historique or []:
+        contenu = message.get("content", "")
+        if not contenu:
+            continue
+        role = "model" if message.get("role") == "assistant" else "user"
+        tours.append({"role": role, "parts": [{"text": contenu}]})
+    tours.append({"role": "user", "parts": [{"text": question}]})
+    return tours
+
+
+def construire_prompt(
+    question: str,
+    profil: dict[str, Any] | None = None,
+    historique: list[dict[str, str]] | None = None,
+) -> str:
+    """Version texte combinée (règles + données + historique + question).
+
+    Conservée pour compatibilité ; ``repondre`` utilise désormais
+    ``system_instruction`` et des tours de conversation séparés.
+    """
+    return f"""{construire_system_instruction(question, profil)}
+
+HISTORIQUE DE LA CONVERSATION :
+{json.dumps(historique or [], ensure_ascii=False, indent=2)}
+
+QUESTION DE L'ELEVE :
+{question}"""
 
 
 def appeler_qwen(prompt: str) -> str:
-    """Interroge le modèle IA (Gemini) et renvoie sa réponse.
-
-    Le nom historique est conservé pour préserver la compatibilité ;
-    l'implémentation repose désormais sur l'API Gemini.
-    """
+    """Compat : interroge Gemini avec un prompt texte simple."""
     texte = generer_texte(prompt, max_tokens=1200)
-
     if not texte:
-        raise RuntimeError(
-            "Le modèle n'a retourné aucune réponse."
-        )
-
+        raise RuntimeError("Le modèle n'a retourné aucune réponse.")
     return texte
 
 
@@ -260,13 +290,32 @@ def repondre(
     if not isinstance(question, str) or not question.strip():
         raise ValueError("La question ne peut pas être vide.")
 
-    prompt = construire_prompt(
-        question.strip(),
-        profil,
-        historique,
+    q = question.strip()
+    texte = generer_texte(
+        construire_contents(q, historique),
+        max_tokens=1200,
+        system_instruction=construire_system_instruction(q, profil),
     )
+    if not texte:
+        raise RuntimeError("Le modèle n'a retourné aucune réponse.")
+    return texte
 
-    return appeler_qwen(prompt)
+
+def repondre_flux(
+    question: str,
+    profil: dict[str, Any] | None = None,
+    historique: list[dict[str, str]] | None = None,
+):
+    """Diffuse la réponse morceau par morceau (même contexte que ``repondre``)."""
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError("La question ne peut pas être vide.")
+
+    q = question.strip()
+    yield from generer_texte_flux(
+        construire_contents(q, historique),
+        max_tokens=1200,
+        system_instruction=construire_system_instruction(q, profil),
+    )
 
 
 def envoyer_message(

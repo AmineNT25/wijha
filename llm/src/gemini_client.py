@@ -34,24 +34,39 @@ def _get_client():
     return _client
 
 
-def generer_texte(prompt: str, max_tokens: int = 1800) -> str:
-    """Envoie un prompt à Gemini et renvoie le texte généré."""
-    client = _get_client()
-
+def _config(max_tokens: int, system_instruction: str | None):
     parametres = {
         "temperature": AI_TEMPERATURE,
         "max_output_tokens": max_tokens,
     }
+    # Les règles (rôle, fiabilité, consignes) sont passées séparément du
+    # contenu (historique + question) via system_instruction.
+    if system_instruction:
+        parametres["system_instruction"] = system_instruction
     # Désactive le raisonnement interne sur les modèles 2.5 pour éviter
     # les réponses tronquées et réduire la latence.
     if GEMINI_MODEL.startswith("gemini-2.5"):
         parametres["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+    return types.GenerateContentConfig(**parametres)
 
+
+def generer_texte(
+    contents,
+    max_tokens: int = 1800,
+    system_instruction: str | None = None,
+) -> str:
+    """Envoie un prompt (texte ou tours structurés) à Gemini et renvoie le texte.
+
+    ``contents`` peut être une chaîne (prompt simple) ou une liste de tours
+    (``types.Content``) pour une conversation. Les règles éventuelles sont
+    fournies via ``system_instruction``.
+    """
+    client = _get_client()
     try:
         reponse = client.models.generate_content(
             model=GEMINI_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(**parametres),
+            contents=contents,
+            config=_config(max_tokens, system_instruction),
         )
     except Exception as erreur:  # noqa: BLE001
         raise RuntimeError(
@@ -59,3 +74,29 @@ def generer_texte(prompt: str, max_tokens: int = 1800) -> str:
         ) from erreur
 
     return (reponse.text or "").strip()
+
+
+def generer_texte_flux(
+    contents,
+    max_tokens: int = 1800,
+    system_instruction: str | None = None,
+):
+    """Diffuse la réponse de Gemini morceau par morceau (streaming).
+
+    Génère (yield) chaque fragment de texte dès qu'il est disponible.
+    """
+    client = _get_client()
+    try:
+        flux = client.models.generate_content_stream(
+            model=GEMINI_MODEL,
+            contents=contents,
+            config=_config(max_tokens, system_instruction),
+        )
+        for fragment in flux:
+            morceau = getattr(fragment, "text", None)
+            if morceau:
+                yield morceau
+    except Exception as erreur:  # noqa: BLE001
+        raise RuntimeError(
+            f"Impossible de contacter Gemini : {erreur}"
+        ) from erreur
