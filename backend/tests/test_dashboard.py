@@ -1,5 +1,30 @@
 """Tableau de bord et intérêts (/dashboard/summary, /interests)."""
 
+from types import SimpleNamespace
+
+import dashboard_router
+
+
+def test_match_score_mauvais_profil_sous_35():
+    """Sans le plancher de 35 %, un profil faible obtient un score bas."""
+    career = SimpleNamespace(
+        required_subjects="Mathématiques,Physique",
+        min_average_recommended=14,
+    )
+    subject_avg = {"mathematiques": 5.0, "physique": 4.0}
+    score = dashboard_router._match_score(career, subject_avg, overall_avg=5.0)
+    assert score < 35
+
+
+def test_match_score_bon_profil_eleve():
+    career = SimpleNamespace(
+        required_subjects="Mathématiques,Physique",
+        min_average_recommended=14,
+    )
+    subject_avg = {"mathematiques": 18.0, "physique": 17.0}
+    score = dashboard_router._match_score(career, subject_avg, overall_avg=17.5)
+    assert score >= 85
+
 
 def test_dashboard_summary_vide(client):
     reponse = client.get("/dashboard/summary")

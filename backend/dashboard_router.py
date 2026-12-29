@@ -54,7 +54,9 @@ def _match_score(
     if overall_avg and overall_avg >= career.min_average_recommended:
         raw += 0.05
 
-    return float(round(min(0.98, max(0.35, raw)) * 100))
+    # No artificial floor: a poor fit should surface as a genuinely low score
+    # (only the 0.98 ceiling is kept, to avoid implying a perfect match).
+    return float(round(min(0.98, max(0.0, raw)) * 100))
 
 
 
