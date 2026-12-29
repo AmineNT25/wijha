@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import SchoolResult, User, UserCareerInteraction, UserInterest
+from rate_limit import REPORT_UPLOAD, enforce_rate_limit
 from service import get_current_user, llm_auth_headers
 
 router = APIRouter(prefix="/reports", tags=["WIJHA Rapports d'évolution"])
@@ -157,6 +158,10 @@ async def analyze_school_report(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    profile = getattr(current_user, "profile", None)
+    language = getattr(profile, "preferred_language", None) or "fr"
+    enforce_rate_limit(db, current_user.id, REPORT_UPLOAD, language)
+
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(
             status_code=422,

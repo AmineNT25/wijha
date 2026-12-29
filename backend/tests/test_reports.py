@@ -69,6 +69,15 @@ def test_import_renvoie_review_required_sans_sauvegarder(client, mock_llm):
     assert client.get("/auth/results").json() == []
 
 
+def test_upload_limite_de_debit_renvoie_429(client, mock_llm, monkeypatch):
+    monkeypatch.setenv("REPORT_RATE_LIMIT", "1")
+    assert _upload(client).status_code == 200
+    reponse = _upload(client)
+    assert reponse.status_code == 429
+    assert reponse.headers.get("Retry-After")
+    assert "bulletins" in reponse.json()["detail"]  # message fr (langue du profil)
+
+
 def test_import_signale_les_matieres_existantes(client, mock_llm):
     client.post(
         "/auth/results",

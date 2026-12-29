@@ -4,10 +4,13 @@ L'appel HTTP sortant (httpx.post vers le service LLM) est simulé, de sorte
 qu'aucun service IA ni Ollama n'est requis. On couvre le chemin nominal, le
 repli (fallback) et les erreurs réseau (504/503/502).
 """
+from datetime import datetime, timedelta, timezone
+
 import httpx
 import pytest
 
 import assistant_router
+from models import AssistantMessage
 
 
 class FauxReponse:
@@ -124,3 +127,45 @@ def test_chat_reponse_vide_renvoie_502(client, monkeypatch):
 def test_chat_message_vide_rejete_par_validation(client):
     reponse = client.post("/assistant/chat", json={"message": "", "language": "fr"})
     assert reponse.status_code == 422
+
+
+def test_chat_limite_de_debit_renvoie_429(client, monkeypatch):
+    monkeypatch.setenv("CHAT_RATE_LIMIT", "2")
+    monkeypatch.delenv("LLM_API_BASE_URL", raising=False)  # fallback path -> 200
+    for _ in range(2):
+        assert (
+            client.post("/assistant/chat", json={"message": "Salut", "language": "fr"}).status_code
+            == 200
+        )
+    reponse = client.post("/assistant/chat", json={"message": "Salut", "language": "ar"})
+    assert reponse.status_code == 429
+    assert "الرسائل" in reponse.json()["detail"]  # message traduit (ar)
+    assert reponse.headers.get("Retry-After")
+
+
+def test_chat_historique_limite_a_20_en_ordre_chronologique(client, db_session, seed_user, monkeypatch):
+    base = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+    for i in range(25):
+        db_session.add(
+            AssistantMessage(
+                user_id=seed_user.id,
+                role="user",
+                content=f"msg{i}",
+                created_at=base + timedelta(seconds=i),
+            )
+        )
+    db_session.commit()
+
+    captured = {}
+
+    def fake_post(url, **kwargs):
+        captured["hist"] = kwargs["json"]["historique"]
+        return FauxReponse({"reponse": "ok", "secours": False})
+
+    _patch_post(monkeypatch, fake_post)
+    reponse = client.post("/assistant/chat", json={"message": "Nouvelle", "language": "fr"})
+    assert reponse.status_code == 200
+    hist = captured["hist"]
+    assert len(hist) == 20  # seules les 20 plus récentes
+    assert hist[0]["content"] == "msg5"  # ordre chronologique restauré
+    assert hist[-1]["content"] == "msg24"

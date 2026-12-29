@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import AssistantMessage, SchoolResult, User, UserInterest
+from rate_limit import CHAT, enforce_rate_limit
 from service import get_current_user, llm_auth_headers
 
 router = APIRouter(prefix="/assistant", tags=["WIJHA Assistant IA"])
@@ -53,18 +54,23 @@ def chat_with_assistant(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    enforce_rate_limit(db, current_user.id, CHAT, payload.language)
+
     results = db.query(SchoolResult).filter(SchoolResult.user_id == current_user.id).all()
     interests = db.query(UserInterest).filter(UserInterest.user_id == current_user.id).all()
     profile = current_user.profile
-    history = (
+    # Fetch only the 20 most recent messages in SQL, then restore chronological
+    # order for the model (oldest first).
+    recent = (
         db.query(AssistantMessage)
         .filter(AssistantMessage.user_id == current_user.id)
-        .order_by(AssistantMessage.created_at.asc())
+        .order_by(AssistantMessage.created_at.desc())
+        .limit(20)
         .all()
     )
     conversation = [
         {"role": item.role, "content": item.content}
-        for item in history[-20:]
+        for item in reversed(recent)
     ]
     profile_context = {
         "prenom": profile.full_name.split()[0] if profile and profile.full_name else "Élève",
