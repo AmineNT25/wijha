@@ -130,3 +130,38 @@ def test_confirm_rejette_notes_hors_bornes(client, grade, max_grade):
 def test_confirm_rejette_liste_vide(client):
     reponse = client.post("/api/v1/school-reports/confirm", json={"grades": []})
     assert reponse.status_code == 422
+
+
+# --- Item 7: /20 normalisation in the reports average -------------------------
+
+from types import SimpleNamespace
+
+
+@pytest.mark.parametrize(
+    "grade,max_grade,expected",
+    [
+        (15.0, 20.0, 15.0),
+        (8.0, 10.0, 16.0),   # 8/10 -> 16/20
+        (15.0, 0.0, None),   # zero max grade is skipped
+        (None, 20.0, None),  # missing grade is skipped
+        (15.0, None, None),  # missing max grade is skipped
+    ],
+)
+def test_grade_on_20(grade, max_grade, expected):
+    result = SimpleNamespace(grade=grade, max_grade=max_grade)
+    assert reports_router._grade_on_20(result) == expected
+
+
+def test_rapport_moyenne_normalisee_sur_20(client):
+    # 8/10 -> 16 and 15/20 -> 15, moyenne = 15.5/20.
+    client.post(
+        "/auth/results",
+        json={"subject": "Physique", "grade": 8.0, "max_grade": 10.0, "term": "T1"},
+    )
+    client.post(
+        "/auth/results",
+        json={"subject": "Maths", "grade": 15.0, "max_grade": 20.0, "term": "T1"},
+    )
+    reports = client.get("/reports").json()
+    monthly = next(r for r in reports if r["id"] == "monthly")
+    assert "15.50/20" in monthly["summary"]

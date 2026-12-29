@@ -55,6 +55,19 @@ class ConfirmReportOut(BaseModel):
     validated: bool = True
 
 
+def _grade_on_20(result: SchoolResult) -> float | None:
+    """Normalise a stored grade to a /20 scale.
+
+    Returns None when the grade is missing or the max grade is missing/zero,
+    so such rows are skipped rather than skewing the average.
+    """
+    grade = getattr(result, "grade", None)
+    max_grade = getattr(result, "max_grade", None)
+    if grade is None or not max_grade or max_grade <= 0:
+        return None
+    return grade / max_grade * 20
+
+
 def _build_reports(current_user: User, db: Session) -> List[ReportOut]:
     results = db.query(SchoolResult).filter(SchoolResult.user_id == current_user.id).all()
     interests = db.query(UserInterest).filter(UserInterest.user_id == current_user.id).all()
@@ -64,7 +77,7 @@ def _build_reports(current_user: User, db: Session) -> List[ReportOut]:
         .all()
     )
 
-    notes = [r.grade for r in results if getattr(r, "grade", None) is not None]
+    notes = [value for r in results if (value := _grade_on_20(r)) is not None]
     avg_text = f"{sum(notes) / len(notes):.2f}/20" if notes else "aucune note saisie"
 
     nb_interests = len(interests)
