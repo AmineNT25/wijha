@@ -62,6 +62,11 @@ body {
 .auth-form { display: grid; gap: 14px; text-align: start; }
 .auth-form label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; }
 .auth-form input, .auth-form select { width: 100%; box-sizing: border-box; border: 1px solid #d8deea; border-radius: 10px; padding: 12px; background: #fff; color: #142957; }
+.auth-password-field { position: relative; display: grid; }
+.auth-password-field input { padding-inline-end: 44px; }
+.auth-password-toggle { position: absolute; inset-inline-end: 6px; bottom: 4px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #536078; cursor: pointer; }
+.auth-password-toggle:hover { color: #142957; }
+.auth-password-toggle:focus-visible { outline: 2px solid #4e74e8; outline-offset: 2px; }
 .auth-check { grid-auto-flow: column; grid-template-columns: 18px 1fr; align-items: start; font-weight: 500 !important; }
 .auth-check input { width: 18px; height: 18px; }
 .auth-submit { border: 0; border-radius: 999px; padding: 13px 18px; background: #c8e028; color: #0e1e4a; font-weight: 800; cursor: pointer; }
