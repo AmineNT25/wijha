@@ -145,14 +145,3 @@ def test_routes_protegees_refusees_si_cle_non_configuree(monkeypatch):
         headers=AUTH,
     )
     assert reponse.status_code == 503
-
-
-def test_assistant_messages_demo(monkeypatch):
-    """Adaptateur front (frontend_routes.py) : {"message"} -> {"reply"}."""
-    monkeypatch.setattr(
-        chatbot, "repondre",
-        lambda question, profil=None, historique=None: "Réponse de démo.",
-    )
-    reponse = client.post("/api/v1/assistant/messages", json={"message": "Salut"})
-    assert reponse.status_code == 200
-    assert reponse.json() == {"reply": "Réponse de démo."}

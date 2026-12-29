@@ -18,11 +18,8 @@ from src.bulletin_analyzer import analyser_bulletin_pdf
 from src.chatbot import envoyer_message
 from src.data_loader import charger_metiers_par_filiere
 from src.scoring import recommander
-from frontend_routes import router as front_router
 
 app = FastAPI(title="WIJHA – IA d'orientation", version="0.1")
-
-app.include_router(front_router)
 
 # Shared-secret authentication. The backend (and only the backend) is expected
 # to call the protected endpoints with the X-LLM-API-Key header. /sante stays
