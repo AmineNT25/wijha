@@ -16,18 +16,21 @@ const recommendations = {
   en: {
     title: "Best matches",
     subtitle: "Preview for a final-year student",
+    example: "Example",
     careers: ["Software engineer", "Data scientist", "Architect", "Doctor"],
     cta: "Explore careers",
   },
   fr: {
     title: "Meilleures compatibilités",
     subtitle: "Aperçu pour un élève de terminale",
+    example: "Exemple",
     careers: ["Ingénieur logiciel", "Data scientist", "Architecte", "Médecin"],
     cta: "Explorer les carrières",
   },
   ar: {
     title: "أفضل المهن توافقاً",
     subtitle: "معاينة لتلميذ في السنة النهائية",
+    example: "مثال",
     careers: ["مهندس برمجيات", "عالم بيانات", "مهندس معماري", "طبيب"],
     cta: "استكشف المهن",
   },
@@ -116,7 +119,12 @@ export function HeroAndProblem({ content, language, theme }: SectionProps) {
                 : "border-[#dfe5e9] bg-white text-[#142957]"
             }`}
           >
-            <h2 className="text-xl font-bold">{matchCopy.title}</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-bold">{matchCopy.title}</h2>
+              <span className="rounded-full bg-[#C8E028] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[#0E1E4A]">
+                {matchCopy.example}
+              </span>
+            </div>
             <p className="mt-1 text-sm text-slate-500">{matchCopy.subtitle}</p>
             <div className="mt-6 grid gap-5">
               {matchCopy.careers.map((career, index) => (
