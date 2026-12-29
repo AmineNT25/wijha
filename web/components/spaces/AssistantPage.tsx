@@ -61,21 +61,38 @@ export function AssistantPage({
     const content = message.trim();
     if (!content || isSending) return;
     setError("");
-    setThread((current) => [...current, { from: "user", text: content }]);
+    // Add the user message and an empty assistant bubble to stream into.
+    setThread((current) => [
+      ...current,
+      { from: "user", text: content },
+      { from: "assistant", text: "" },
+    ]);
     setMessage("");
     setIsSending(true);
     try {
-      const response = await careerApi.sendAssistantMessage(content, language);
-      setThread((current) => [
-        ...current,
-        { from: "assistant", text: response.reply },
-      ]);
+      await careerApi.streamAssistantMessage(content, language, (chunk) => {
+        setThread((current) => {
+          const copy = [...current];
+          const last = copy[copy.length - 1];
+          if (last && last.from === "assistant") {
+            copy[copy.length - 1] = { ...last, text: last.text + chunk };
+          }
+          return copy;
+        });
+      });
     } catch (reason) {
       setError(
         reason instanceof Error
           ? reason.message
           : localized(language, "Une erreur est survenue.", "Something went wrong.", "حدث خطأ."),
       );
+      // Drop the empty assistant bubble if nothing streamed.
+      setThread((current) => {
+        const copy = [...current];
+        const last = copy[copy.length - 1];
+        if (last && last.from === "assistant" && last.text === "") copy.pop();
+        return copy;
+      });
     } finally {
       setIsSending(false);
     }

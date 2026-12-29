@@ -122,6 +122,48 @@ def test_chat_secours_localise(monkeypatch, language, fragment):
     assert fragment in corps["reponse"]
 
 
+def test_chat_stream_diffuse_les_morceaux(monkeypatch):
+    import api as api_module
+
+    monkeypatch.setattr(
+        api_module,
+        "repondre_flux",
+        lambda question, profil=None, historique=None: iter(["Bonjour ", "le monde."]),
+    )
+    reponse = client.post(
+        "/chat/stream",
+        json={"question": "Salut", "historique": [], "language": "fr"},
+        headers=AUTH,
+    )
+    assert reponse.status_code == 200
+    assert reponse.text == "Bonjour le monde."
+
+
+def test_chat_stream_repli_si_echec(monkeypatch):
+    import api as api_module
+
+    def en_panne(question, profil=None, historique=None):
+        if False:
+            yield ""
+        raise RuntimeError("panne")
+
+    monkeypatch.setattr(api_module, "repondre_flux", en_panne)
+    reponse = client.post(
+        "/chat/stream",
+        json={"question": "Hi", "historique": [], "language": "en"},
+        headers=AUTH,
+    )
+    assert reponse.status_code == 200
+    assert "briefly unavailable" in reponse.text
+
+
+def test_chat_stream_sans_cle_401():
+    reponse = client.post(
+        "/chat/stream", json={"question": "Salut", "language": "fr"}
+    )
+    assert reponse.status_code == 401
+
+
 def test_bulletin_refuse_non_pdf():
     fichier = {"fichier": ("notes.txt", io.BytesIO(b"pas un pdf"), "text/plain")}
     reponse = client.post("/bulletin", files=fichier, headers=AUTH)

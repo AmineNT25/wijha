@@ -10,12 +10,13 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, File, HTTPException, Security, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
 from src.ai_explainer import conseils_secours, generer_conseils
 from src.bulletin_analyzer import analyser_bulletin_pdf
-from src.chatbot import envoyer_message
+from src.chatbot import envoyer_message, repondre_flux
 from src.data_loader import charger_metiers_par_filiere
 from src.scoring import recommander
 
@@ -179,6 +180,31 @@ def api_chat(d: DemandeChat):
     except Exception:
         return {"reponse": MESSAGES_SECOURS_CHAT.get(d.language, MESSAGE_SECOURS_CHAT),
                 "historique": d.historique, "secours": True}
+
+
+@app.post("/chat/stream", dependencies=[Depends(exiger_cle_api)])
+def api_chat_stream(d: DemandeChat):
+    if not d.question or not d.question.strip():
+        raise HTTPException(status_code=422, detail="La question ne peut pas être vide.")
+
+    profil = dict(d.profil or {})
+    profil["language"] = d.language
+    secours = MESSAGES_SECOURS_CHAT.get(d.language, MESSAGE_SECOURS_CHAT)
+
+    def generer():
+        envoye = False
+        try:
+            for morceau in repondre_flux(d.question.strip(), profil, list(d.historique)):
+                if morceau:
+                    envoye = True
+                    yield morceau
+        except Exception:
+            pass
+        if not envoye:
+            # Rien n'a pu être généré : repli localisé.
+            yield secours
+
+    return StreamingResponse(generer(), media_type="text/plain; charset=utf-8")
 
 
 @app.post("/bulletin", dependencies=[Depends(exiger_cle_api)])

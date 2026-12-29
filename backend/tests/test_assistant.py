@@ -143,6 +143,55 @@ def test_chat_limite_de_debit_renvoie_429(client, monkeypatch):
     assert reponse.headers.get("Retry-After")
 
 
+class _FakeStream:
+    def __init__(self, chunks):
+        self._chunks = chunks
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def raise_for_status(self):
+        return None
+
+    def iter_text(self):
+        for chunk in self._chunks:
+            yield chunk
+
+
+def test_chat_stream_diffuse_et_enregistre(client, monkeypatch):
+    monkeypatch.setenv("LLM_API_BASE_URL", "http://llm.test")
+    captured = {}
+
+    def fake_stream(method, url, **kwargs):
+        captured["url"] = url
+        captured["headers"] = kwargs.get("headers")
+        return _FakeStream(["Voici ", "des pistes."])
+
+    monkeypatch.setattr(assistant_router.httpx, "stream", fake_stream)
+    reponse = client.post("/assistant/chat/stream", json={"message": "Salut", "language": "fr"})
+    assert reponse.status_code == 200
+    assert captured["url"] == "http://llm.test/chat/stream"
+    assert reponse.text == "Voici des pistes."
+
+    # Enregistré une seule fois, à la fin.
+    historique = [(m["role"], m["content"]) for m in client.get("/assistant/history").json()]
+    assert ("user", "Salut") in historique
+    assert ("assistant", "Voici des pistes.") in historique
+    assert sum(1 for role, _ in historique if role == "assistant") == 1
+
+
+def test_chat_stream_repli_sans_service(client, monkeypatch):
+    monkeypatch.delenv("LLM_API_BASE_URL", raising=False)
+    reponse = client.post("/assistant/chat/stream", json={"message": "Salam", "language": "ar"})
+    assert reponse.status_code == 200
+    assert "الذكاء الاصطناعي" in reponse.text
+    historique = [(m["role"], m["content"]) for m in client.get("/assistant/history").json()]
+    assert ("user", "Salam") in historique
+
+
 def test_chat_historique_limite_a_20_en_ordre_chronologique(client, db_session, seed_user, monkeypatch):
     base = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
     for i in range(25):
